@@ -1,0 +1,341 @@
+/* ===========================
+   BRANDS HERO
+=========================== */
+.brands-hero {
+  padding: 140px 60px 80px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.07) 0%, transparent 65%);
+  border-bottom: 1px solid rgba(201,168,76,0.1);
+}
+
+.brands-hero-title {
+  font-size: 56px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  margin: 12px 0 20px;
+  color: #fff;
+}
+
+.brands-hero-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.8;
+}
+
+/* ===========================
+   BRAND GRID
+=========================== */
+.brands-section {
+  padding: 80px 60px;
+  background: var(--bg);
+}
+
+.brands-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+/* ===========================
+   FLIP CARD WRAPPER
+=========================== */
+.brand-card {
+  height: 360px;
+  perspective: 1200px;
+  cursor: default;
+}
+
+.brand-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.brand-card.flipped .brand-card-inner {
+  transform: rotateY(180deg);
+}
+
+/* ===========================
+   SHARED FACE STYLES
+=========================== */
+.brand-card-front,
+.brand-card-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+/* Gold top accent */
+.brand-card-front::before,
+.brand-card-back::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--gold);
+  border-radius: 20px 20px 0 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.brand-card:hover .brand-card-front::before,
+.brand-card.flipped .brand-card-back::before {
+  opacity: 1;
+}
+
+.brand-card:hover .brand-card-front,
+.brand-card.flipped .brand-card-back {
+  border-color: rgba(201,168,76,0.25);
+}
+
+/* ===========================
+   FRONT FACE
+=========================== */
+.brand-card-front {
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.brand-logo-area {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #1a1a1a, #0f0f0f);
+  border: 1px solid rgba(201,168,76,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.3s;
+}
+
+.brand-card:hover .brand-logo-area {
+  border-color: rgba(201,168,76,0.5);
+}
+
+.brand-initial {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--gold);
+  opacity: 0.85;
+}
+
+.brand-logo-img {
+  width: 52px;
+  height: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.8;
+}
+
+.brand-front-info {
+  flex: 1;
+  padding: 20px 0 16px;
+}
+
+.brand-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.brand-country,
+.brand-founded {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.brand-dot {
+  color: rgba(201,168,76,0.4);
+}
+
+.brand-name {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+  line-height: 1;
+}
+
+.brand-tagline {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.7;
+}
+
+/* View Details button */
+.brand-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  align-self: flex-start;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.brand-view-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(201,168,76,0.06);
+}
+
+/* ===========================
+   BACK FACE
+=========================== */
+.brand-card-back {
+  transform: rotateY(180deg);
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Back button */
+.brand-back-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 0;
+  align-self: flex-start;
+  transition: color 0.2s;
+}
+
+.brand-back-btn:hover {
+  color: var(--gold);
+}
+
+.brand-back-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.brand-back-header .brand-name {
+  font-size: 24px;
+  margin-bottom: 0;
+}
+
+.brand-gold-rule {
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(to right, var(--gold), transparent);
+  border-radius: 1px;
+}
+
+.brand-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.8;
+  flex: 1;
+}
+
+.brand-flagship {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.flagship-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.flagship-names {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Shop CTA */
+.brand-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--gold);
+  color: #000;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+  align-self: flex-start;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.brand-cta:hover {
+  background: var(--gold-light);
+  box-shadow: 0 6px 20px rgba(201,168,76,0.3);
+}
+
+.brand-cta-arrow {
+  transition: transform 0.2s;
+}
+
+.brand-cta:hover .brand-cta-arrow {
+  transform: translateX(3px);
+}
+
+/* ===========================
+   RESPONSIVE
+=========================== */
+@media (max-width: 1024px) {
+  .brands-hero { padding: 120px 32px 60px; }
+  .brands-section { padding: 60px 32px; }
+  .brands-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .brands-hero-title { font-size: 38px; }
+  .brands-grid { grid-template-columns: repeat(2, 1fr); }
+  .brand-card { height: 380px; }
+}
+
+@media (max-width: 480px) {
+  .brands-hero { padding: 100px 20px 48px; }
+  .brands-section { padding: 48px 20px; }
+  .brands-hero-title { font-size: 30px; }
+  .brands-grid { grid-template-columns: 1fr; }
+  .brand-card { height: 340px; }
+}

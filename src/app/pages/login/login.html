@@ -1,0 +1,71 @@
+<div class="auth-page">
+
+  <!-- Background glow -->
+  <div class="auth-glow"></div>
+
+  <div class="auth-card">
+
+    <!-- Logo -->
+    <a routerLink="/" class="auth-logo">
+      <img src="images/LOGOBADMINTONCORNER.png" alt="Badminton Corner" />
+    </a>
+
+    <!-- Header -->
+    <div class="auth-header">
+      <div class="auth-label">Welcome Back</div>
+      <h1 class="auth-title">Sign In to Your<br><span class="gold">Account</span></h1>
+    </div>
+
+    <!-- Gold rule -->
+    <div class="auth-rule"></div>
+
+    <!-- Form -->
+    <form class="auth-form" (ngSubmit)="onSubmit()">
+
+      <div class="auth-field">
+        <label class="auth-field-label">Email Address</label>
+        <input
+          class="auth-input"
+          type="email"
+          placeholder="you@example.com"
+          [(ngModel)]="email"
+          name="email"
+          autocomplete="email"
+          required
+        />
+      </div>
+
+      <div class="auth-field">
+        <label class="auth-field-label">Password</label>
+        <div class="auth-input-wrap">
+          <input
+            class="auth-input"
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="Enter your password"
+            [(ngModel)]="password"
+            name="password"
+            autocomplete="current-password"
+            required
+          />
+          <button type="button" class="auth-eye" (click)="showPassword = !showPassword">
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-forgot">
+        <a href="#">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="auth-btn">Sign In →</button>
+
+    </form>
+
+    <!-- Footer -->
+    <p class="auth-switch">
+      Don't have an account? <a routerLink="/signup">Create one</a>
+    </p>
+
+  </div>
+
+</div>

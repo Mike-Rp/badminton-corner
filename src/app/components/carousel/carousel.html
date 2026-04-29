@@ -1,0 +1,27 @@
+<section class="carousel-section">
+  <div class="section-label">Our Gallery</div>
+  <h2 class="section-title">Rackets in the <span class="gold">Spotlight</span></h2>
+
+  <div class="carousel-wrap">
+    <div class="carousel-track" [ngStyle]="trackStyle">
+      @for (slide of slides; track slide.src) {
+        <div class="carousel-slide">
+          <img [src]="slide.src" [alt]="slide.alt" />
+        </div>
+      }
+    </div>
+
+    <button class="carousel-btn carousel-prev" (click)="prev()">&#8249;</button>
+    <button class="carousel-btn carousel-next" (click)="next()">&#8250;</button>
+
+    <div class="carousel-dots">
+      @for (slide of slides; track slide.src; let i = $index) {
+        <button
+          class="c-dot"
+          [class.active]="i === currentIndex"
+          (click)="go(i)"
+        ></button>
+      }
+    </div>
+  </div>
+</section>

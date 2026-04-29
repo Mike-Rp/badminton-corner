@@ -1,0 +1,159 @@
+<!-- ORDER SUCCESS STATE -->
+@if (checked()) {
+  <div class="cart-success">
+    <div class="cart-success-icon">✓</div>
+    <h2>Order Placed!</h2>
+    <p>Thank you for your purchase. Your rackets are on their way.</p>
+    <button class="cart-btn-primary" (click)="continueShopping()">Continue Shopping</button>
+  </div>
+
+} @else {
+
+  <div class="cart-page">
+
+    <!-- PAGE HEADER -->
+    <div class="cart-header">
+      <div class="cart-header-inner">
+        <a routerLink="/shop" class="cart-back">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Back to Shop
+        </a>
+        <h1 class="cart-title">Your Cart</h1>
+      </div>
+    </div>
+
+    <!-- EMPTY STATE -->
+    @if ((cartService.items$ | async)?.length === 0) {
+      <div class="cart-empty">
+        <div class="cart-empty-icon">
+          <svg width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+        </div>
+        <h3>Your cart is empty</h3>
+        <p>Looks like you haven't added any rackets yet.</p>
+        <button class="cart-btn-primary" (click)="continueShopping()">Browse Rackets</button>
+      </div>
+
+    } @else {
+
+      <div class="cart-body">
+
+        <!-- LEFT — ITEMS LIST -->
+        <div class="cart-items-col">
+
+          <div class="cart-items-header">
+            <span>Product</span>
+            <span>Qty</span>
+            <span>Price</span>
+          </div>
+
+          @for (item of (cartService.items$ | async) ?? []; track item.product.id) {
+            <div class="cart-item">
+
+              <!-- Product image placeholder -->
+              <div class="cart-item-img">
+                <svg viewBox="0 0 80 140" fill="none" class="cart-racket-svg">
+                  <ellipse cx="40" cy="44" rx="30" ry="36" stroke="#303030" stroke-width="2"/>
+                  <line x1="40" y1="80" x2="40" y2="132" stroke="#303030" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="30" y="126" width="20" height="10" rx="3" stroke="#303030" stroke-width="1.5" fill="#1a1a1a"/>
+                </svg>
+              </div>
+
+              <!-- Info -->
+              <div class="cart-item-info">
+                <span class="cart-item-brand">{{ item.product.displayBrand }}</span>
+                <span class="cart-item-name">{{ item.product.displayName }}</span>
+                <div class="cart-item-specs">
+                  @for (s of item.product.specs; track s) {
+                    <span class="cart-spec-pill">{{ s }}</span>
+                  }
+                </div>
+              </div>
+
+              <!-- Qty controls -->
+              <div class="cart-qty-wrap">
+                <button class="cart-qty-btn" (click)="dec(item.product.id, item.qty)">−</button>
+                <span class="cart-qty-num">{{ item.qty }}</span>
+                <button class="cart-qty-btn" (click)="inc(item.product.id, item.qty)">+</button>
+              </div>
+
+              <!-- Price -->
+              <div class="cart-item-price">
+                ${{ item.product.price * item.qty }}
+                @if (item.qty > 1) {
+                  <span class="cart-item-unit">${{ item.product.price }} each</span>
+                }
+              </div>
+
+              <!-- Remove -->
+              <button class="cart-remove-btn" (click)="remove(item.product.id)" title="Remove">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/>
+                </svg>
+              </button>
+
+            </div>
+          }
+
+        </div>
+
+        <!-- RIGHT — ORDER SUMMARY -->
+        <div class="cart-summary-col">
+          <div class="cart-summary-card">
+
+            <h3 class="cart-summary-title">Order Summary</h3>
+            <div class="cart-summary-rule"></div>
+
+            <div class="cart-summary-row">
+              <span>Subtotal</span>
+              <span>${{ cartService.subtotal }}</span>
+            </div>
+            <div class="cart-summary-row">
+              <span>Shipping</span>
+              <span>
+                @if (shipping > 0) { ${{ shipping }} } @else { Free }
+              </span>
+            </div>
+
+            <div class="cart-summary-rule"></div>
+
+            <div class="cart-summary-row cart-summary-total">
+              <span>Total</span>
+              <span class="cart-total-price">${{ total }}</span>
+            </div>
+
+            <!-- Shipping address from profile -->
+            @if (userService.user()?.address) {
+              <div class="cart-ship-to">
+                <span class="cart-ship-label">Shipping to</span>
+                <span class="cart-ship-addr">{{ userService.user()?.address }}</span>
+              </div>
+            }
+
+            <button class="cart-btn-checkout" (click)="placeOrder()">
+              Place Order
+            </button>
+
+            <p class="cart-secure-note">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Secure checkout
+            </p>
+
+          </div>
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+}

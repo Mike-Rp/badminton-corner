@@ -1,0 +1,105 @@
+<div class="profile-page">
+
+  <div class="profile-container">
+
+    <!-- Header -->
+    <div class="profile-header">
+      <div class="profile-avatar">{{ userService.user()?.firstName?.charAt(0)?.toUpperCase() }}</div>
+      <div>
+        <h1 class="profile-name">{{ userService.user()?.firstName }} {{ userService.user()?.lastName }}</h1>
+        <p class="profile-email">{{ userService.user()?.email }}</p>
+      </div>
+      <button class="profile-logout" (click)="logout()">Sign Out</button>
+    </div>
+
+    <div class="profile-gold-rule"></div>
+
+    <!-- Info Card -->
+    <div class="profile-card">
+      <div class="profile-card-header">
+        <h2 class="profile-card-title">Personal Information</h2>
+        @if (!editing()) {
+          <button class="profile-edit-btn" (click)="startEdit()">Edit Profile</button>
+        }
+      </div>
+
+      @if (!editing()) {
+        <div class="profile-info-grid">
+          <div class="profile-info-item">
+            <span class="profile-info-label">First Name</span>
+            <span class="profile-info-value">{{ userService.user()?.firstName }}</span>
+          </div>
+          <div class="profile-info-item">
+            <span class="profile-info-label">Last Name</span>
+            <span class="profile-info-value">{{ userService.user()?.lastName || '—' }}</span>
+          </div>
+          <div class="profile-info-item">
+            <span class="profile-info-label">Email Address</span>
+            <span class="profile-info-value">{{ userService.user()?.email }}</span>
+          </div>
+          <div class="profile-info-item">
+            <span class="profile-info-label">Shipping Address</span>
+            <span class="profile-info-value">{{ userService.user()?.address || '—' }}</span>
+          </div>
+        </div>
+      } @else {
+        <form class="profile-edit-form" (ngSubmit)="saveEdit()">
+          <div class="profile-edit-row">
+            <div class="am-field">
+              <label class="am-field-label">First Name</label>
+              <input class="am-input" type="text" [(ngModel)]="editFirst" name="editFirst" required />
+            </div>
+            <div class="am-field">
+              <label class="am-field-label">Last Name</label>
+              <input class="am-input" type="text" [(ngModel)]="editLast" name="editLast" />
+            </div>
+          </div>
+          <div class="am-field">
+            <label class="am-field-label">Email Address</label>
+            <input class="am-input" type="email" [(ngModel)]="editEmail" name="editEmail" required />
+          </div>
+          <div class="am-field">
+            <label class="am-field-label">Shipping Address</label>
+            <input class="am-input" type="text" [(ngModel)]="editAddress" name="editAddress"
+              placeholder="Street, City, Province, ZIP Code" />
+          </div>
+          <div class="profile-edit-actions">
+            <button type="submit" class="am-btn" style="max-width:160px;">Save Changes</button>
+            <button type="button" class="profile-cancel-btn" (click)="editing.set(false)">Cancel</button>
+          </div>
+        </form>
+      }
+    </div>
+
+    <!-- Order History -->
+    <div class="profile-card">
+      <div class="profile-card-header">
+        <h2 class="profile-card-title">Order History</h2>
+      </div>
+
+      <div class="orders-table">
+        <div class="orders-head">
+          <span>Order ID</span>
+          <span>Date</span>
+          <span>Product</span>
+          <span>Status</span>
+          <span>Total</span>
+        </div>
+        @for (order of orders; track order.id) {
+          <div class="orders-row">
+            <span class="order-id">{{ order.id }}</span>
+            <span>{{ order.date }}</span>
+            <span>{{ order.product }}</span>
+            <span>
+              <span class="order-status" [class]="'status-' + order.status.toLowerCase()">
+                {{ order.status }}
+              </span>
+            </span>
+            <span class="order-total">{{ order.total }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+  </div>
+</div>

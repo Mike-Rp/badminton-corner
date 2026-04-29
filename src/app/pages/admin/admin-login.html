@@ -1,0 +1,49 @@
+<div class="adl-page">
+
+  <div class="adl-card">
+
+    <!-- Red top accent handled by CSS ::before -->
+
+    <div class="adl-portal-badge">ADMIN PORTAL</div>
+
+    <!-- Logo -->
+    <div class="adl-logo">
+      <img src="images/LOGOBADMINTONCORNER.png" alt="Badminton Corner" />
+    </div>
+
+    <div class="adl-rule"></div>
+
+    <div class="adl-header">
+      <p class="adl-label">Restricted Access</p>
+      <h1 class="adl-title">Administrator <span class="gold">Sign In</span></h1>
+    </div>
+
+    <form class="adl-form" (ngSubmit)="onSubmit()">
+
+      @if (error) {
+        <div class="adl-error">Invalid credentials. Please try again.</div>
+      }
+
+      <div class="adl-field">
+        <label class="adl-field-label">Admin Email</label>
+        <input class="adl-input" type="email"
+          placeholder="admin@badmintoncorner.com"
+          [(ngModel)]="email" name="email" required />
+      </div>
+
+      <div class="adl-field">
+        <label class="adl-field-label">Password</label>
+        <input class="adl-input" type="password"
+          placeholder="Enter admin password"
+          [(ngModel)]="password" name="password" required />
+      </div>
+
+      <button type="submit" class="adl-btn">Access Dashboard →</button>
+
+    </form>
+
+    <p class="adl-back"><a href="/">← Back to Store</a></p>
+
+  </div>
+
+</div>

@@ -1,0 +1,181 @@
+.adl-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #080808;
+  padding: 40px 20px;
+}
+
+.adl-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 48px 40px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Red top border */
+.adl-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #e74c3c, transparent);
+  border-radius: 20px 20px 0 0;
+}
+
+/* ADMIN PORTAL badge */
+.adl-portal-badge {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #e74c3c;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 5px 16px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Logo */
+.adl-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.adl-logo img {
+  height: 48px;
+  width: auto;
+}
+
+/* Gold rule */
+.adl-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212,168,67,0.35), transparent);
+  margin-bottom: 24px;
+}
+
+/* Header */
+.adl-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.adl-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  margin: 0 0 8px;
+}
+
+.adl-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  line-height: 1.2;
+}
+
+/* Form */
+.adl-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.adl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.adl-field-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+}
+
+.adl-input {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 13px 16px;
+  color: #fff;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  box-sizing: border-box;
+}
+
+.adl-input::placeholder {
+  color: rgba(255,255,255,0.2);
+}
+
+.adl-input:focus {
+  border-color: #e74c3c;
+  background: rgba(231,76,60,0.04);
+}
+
+.adl-error {
+  background: rgba(231,76,60,0.1);
+  border: 1px solid rgba(231,76,60,0.25);
+  color: #e74c3c;
+  font-size: 12px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.adl-btn {
+  width: 100%;
+  background: #e74c3c;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 15px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+  margin-top: 4px;
+  font-family: inherit;
+}
+
+.adl-btn:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+/* Back link */
+.adl-back {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 12px;
+}
+
+.adl-back a {
+  color: rgba(255,255,255,0.3);
+  transition: color 0.2s;
+}
+
+.adl-back a:hover {
+  color: rgba(255,255,255,0.7);
+}

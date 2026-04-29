@@ -1,0 +1,51 @@
+<div class="pc-flip-wrapper" [class.flipped]="flipped()">
+  <div class="pc-flip-inner">
+
+    <!-- FRONT -->
+    <div [class]="cardClass + ' pc-front'">
+      <div class="card-img-area">
+        <span class="card-badge" *ngIf="product.badge">{{ product.badge }}</span>
+        <img *ngIf="product.img" [src]="product.img" [alt]="product.displayName" class="card-real-img" />
+        <div class="card-placeholder" *ngIf="!product.img">
+          <svg viewBox="0 0 80 140" fill="none">
+            <ellipse cx="40" cy="44" rx="30" ry="36" stroke="#303030" stroke-width="2"/>
+            <line x1="40" y1="80" x2="40" y2="132" stroke="#303030" stroke-width="3" stroke-linecap="round"/>
+            <rect x="30" y="126" width="20" height="10" rx="3" stroke="#303030" stroke-width="1.5" fill="#1a1a1a"/>
+          </svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-brand">{{ product.displayBrand }}</div>
+        <div class="card-product-name">{{ product.displayName }}</div>
+        <div class="card-price-row">
+          <span class="card-price">{{ product.displayPrice }}</span>
+          <span class="card-old-price" *ngIf="product.oldPrice">{{ product.oldPrice }}</span>
+        </div>
+        <div class="card-btn-row">
+          <button class="btn-add-cart" (click)="addToCart($event)">{{ addedText }}</button>
+          <button class="btn-flip-details" (click)="flip()">View Details</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BACK -->
+    <div [class]="cardClass + ' pc-back'">
+      <button class="pc-back-btn" (click)="unflip()">← Back</button>
+      <div class="pc-back-header">
+        <div class="card-brand">{{ product.displayBrand }}</div>
+        <div class="card-product-name" style="font-size:15px;">{{ product.displayName }}</div>
+        <div class="pc-gold-rule"></div>
+      </div>
+      <p class="pc-back-desc">{{ product.desc }}</p>
+      <div class="pc-back-specs">
+        <span class="spec-pill" *ngFor="let s of product.specs">{{ s }}</span>
+      </div>
+      <div class="card-price-row">
+        <span class="card-price">{{ product.displayPrice }}</span>
+        <span class="card-old-price" *ngIf="product.oldPrice">{{ product.oldPrice }}</span>
+      </div>
+      <button class="btn-add-cart" (click)="addToCart($event)">{{ addedText }}</button>
+    </div>
+
+  </div>
+</div>

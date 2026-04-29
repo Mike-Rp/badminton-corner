@@ -1,0 +1,110 @@
+@if (auth.mode() !== null) {
+  <div class="am-backdrop" (click)="onBackdropClick($event)">
+    <div class="am-card">
+
+      <button class="am-close" (click)="auth.close()">✕</button>
+
+      <div class="am-logo">
+        <img src="images/LOGOBADMINTONCORNER.png" alt="Badminton Corner" />
+      </div>
+      <div class="am-rule"></div>
+
+      <!-- LOGIN -->
+      @if (auth.mode() === 'login') {
+        <div class="am-header">
+          <div class="am-label">Welcome Back</div>
+          <h2 class="am-title">Sign In to Your <span class="gold">Account</span></h2>
+        </div>
+
+        <form class="am-form" (ngSubmit)="onLogin()">
+          <div class="am-field">
+            <label class="am-field-label">Email Address</label>
+            <input class="am-input" type="email" placeholder="you@example.com"
+              [(ngModel)]="loginEmail" name="loginEmail" required />
+          </div>
+          <div class="am-field">
+            <label class="am-field-label">Password</label>
+            <div class="am-input-wrap">
+              <input class="am-input" [type]="showPassword ? 'text' : 'password'"
+                placeholder="Enter your password"
+                [(ngModel)]="loginPassword" name="loginPassword" required />
+              <button type="button" class="am-eye" (click)="showPassword = !showPassword">
+                {{ showPassword ? '🙈' : '👁️' }}
+              </button>
+            </div>
+          </div>
+          <div class="am-forgot"><a href="#">Forgot password?</a></div>
+          <button type="submit" class="am-btn">Sign In →</button>
+        </form>
+
+        <p class="am-switch">
+          Don't have an account?
+          <button class="am-switch-btn" (click)="auth.switchTo('signup')">Create one</button>
+        </p>
+      }
+
+      <!-- SIGNUP -->
+      @if (auth.mode() === 'signup') {
+        <div class="am-header">
+          <div class="am-label">Join the Elite</div>
+          <h2 class="am-title">Create Your <span class="gold">Account</span></h2>
+        </div>
+
+        <form class="am-form" (ngSubmit)="onSignup()">
+          <div class="am-row">
+            <div class="am-field">
+              <label class="am-field-label">First Name</label>
+              <input class="am-input" type="text" placeholder="Juan"
+                [(ngModel)]="firstName" name="firstName" required />
+            </div>
+            <div class="am-field">
+              <label class="am-field-label">Last Name</label>
+              <input class="am-input" type="text" placeholder="Dela Cruz"
+                [(ngModel)]="lastName" name="lastName" required />
+            </div>
+          </div>
+
+          <div class="am-field">
+            <label class="am-field-label">Email Address</label>
+            <input class="am-input" type="email" placeholder="you@example.com"
+              [(ngModel)]="email" name="email" required />
+          </div>
+
+          <div class="am-field">
+            <label class="am-field-label">Shipping Address</label>
+            <input class="am-input" type="text"
+              placeholder="Street, City, Province, ZIP Code"
+              [(ngModel)]="address" name="address" required />
+          </div>
+
+          <div class="am-field">
+            <label class="am-field-label">Password</label>
+            <div class="am-input-wrap">
+              <input class="am-input" [type]="showPassword ? 'text' : 'password'"
+                placeholder="Create a strong password"
+                [(ngModel)]="password" name="password" required />
+              <button type="button" class="am-eye" (click)="showPassword = !showPassword">
+                {{ showPassword ? '🙈' : '👁️' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="am-field">
+            <label class="am-field-label">Confirm Password</label>
+            <input class="am-input" [type]="showPassword ? 'text' : 'password'"
+              placeholder="Repeat your password"
+              [(ngModel)]="confirmPassword" name="confirmPassword" required />
+          </div>
+
+          <button type="submit" class="am-btn">Create Account →</button>
+        </form>
+
+        <p class="am-switch">
+          Already have an account?
+          <button class="am-switch-btn" (click)="auth.switchTo('login')">Sign in</button>
+        </p>
+      }
+
+    </div>
+  </div>
+}

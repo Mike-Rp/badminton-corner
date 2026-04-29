@@ -1,0 +1,57 @@
+<ng-container *ngIf="modal.product$ | async as product">
+  <div class="modal-overlay active" (click)="modal.close()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+
+      <!-- Circular close button -->
+      <button class="modal-close" (click)="modal.close()">✕</button>
+
+      <!-- Left — image panel -->
+      <div class="modal-img">
+        <div class="modal-img-glow"></div>
+        <div class="card-placeholder">
+          <svg viewBox="0 0 80 140" fill="none">
+            <ellipse cx="40" cy="44" rx="30" ry="36" stroke="#c9a84c" stroke-width="1.5"/>
+            <line x1="40" y1="80" x2="40" y2="132" stroke="#c9a84c" stroke-width="2" stroke-linecap="round"/>
+            <rect x="30" y="126" width="20" height="10" rx="3" stroke="#c9a84c" stroke-width="1.2" fill="none"/>
+          </svg>
+        </div>
+        <div class="modal-img-brand">{{ product.displayBrand }}</div>
+      </div>
+
+      <!-- Right — info panel -->
+      <div class="modal-info">
+
+        <div>
+          <span class="modal-badge" *ngIf="product.badge">{{ product.badge }}</span>
+          <div class="modal-brand">{{ product.displayBrand }}</div>
+          <div class="modal-name">{{ product.displayName }}</div>
+        </div>
+
+        <!-- Gold accent rule -->
+        <div class="modal-gold-rule"></div>
+
+        <!-- Price + stock -->
+        <div class="modal-price-row">
+          <span class="modal-price">{{ product.displayPrice }}</span>
+          <span class="modal-old-price" *ngIf="product.oldPrice">{{ product.oldPrice }}</span>
+          <span class="modal-stock-badge">● In Stock</span>
+        </div>
+
+        <!-- Description -->
+        <p class="modal-desc">{{ product.desc }}</p>
+
+        <!-- Spec pills -->
+        <div class="modal-specs-label">Specifications</div>
+        <div class="modal-specs">
+          <span class="spec-pill" *ngFor="let s of product.specs">{{ s }}</span>
+        </div>
+
+        <!-- CTA -->
+        <button class="btn-modal-cart" [class.added]="adding" (click)="onAdd(product)">
+          {{ addedText }}
+        </button>
+
+      </div>
+    </div>
+  </div>
+</ng-container>
