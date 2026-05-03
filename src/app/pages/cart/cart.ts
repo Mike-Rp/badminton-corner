@@ -39,10 +39,14 @@ export class Cart {
   }
 
   get shipping(): number {
-    return this.cartService.subtotal > 0 ? 15 : 0;
+    return this.cartService.subtotal > 0 ? 150 : 0;
   }
 
   get total(): number {
     return this.cartService.subtotal + this.shipping;
+  }
+
+  fmt(n: number): string {
+    return '₱' + n.toLocaleString('en-PH');
   }
 }

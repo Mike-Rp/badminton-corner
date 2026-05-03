@@ -84,9 +84,9 @@
 
               <!-- Price -->
               <div class="cart-item-price">
-                ${{ item.product.price * item.qty }}
+                {{ fmt(item.product.price * item.qty) }}
                 @if (item.qty > 1) {
-                  <span class="cart-item-unit">${{ item.product.price }} each</span>
+                  <span class="cart-item-unit">{{ fmt(item.product.price) }} each</span>
                 }
               </div>
 
@@ -111,12 +111,12 @@
 
             <div class="cart-summary-row">
               <span>Subtotal</span>
-              <span>${{ cartService.subtotal }}</span>
+              <span>{{ fmt(cartService.subtotal) }}</span>
             </div>
             <div class="cart-summary-row">
               <span>Shipping</span>
               <span>
-                @if (shipping > 0) { ${{ shipping }} } @else { Free }
+                @if (shipping > 0) { {{ fmt(shipping) }} } @else { Free }
               </span>
             </div>
 
@@ -124,7 +124,7 @@
 
             <div class="cart-summary-row cart-summary-total">
               <span>Total</span>
-              <span class="cart-total-price">${{ total }}</span>
+              <span class="cart-total-price">{{ fmt(total) }}</span>
             </div>
 
             <!-- Shipping address from profile -->

@@ -2,10 +2,17 @@
   <div class="pc-flip-inner">
 
     <!-- FRONT -->
-    <div [class]="cardClass + ' pc-front'">
+    <div class="product-card pc-front">
       <div class="card-img-area">
         <span class="card-badge" *ngIf="product.badge">{{ product.badge }}</span>
-        <img *ngIf="product.img" [src]="product.img" [alt]="product.displayName" class="card-real-img" />
+        <img *ngIf="product.img"
+          [src]="'images/products/' + product.img"
+          [alt]="product.displayName"
+          class="card-real-img"
+          [class.align-yonex]="product.brand.toLowerCase().includes('yonex')"
+          [class.align-victor]="product.brand.toLowerCase().includes('victor')"
+          [class.align-lining]="product.brand.toLowerCase().includes('li-ning') || product.brand.toLowerCase().includes('lining')"
+        />
         <div class="card-placeholder" *ngIf="!product.img">
           <svg viewBox="0 0 80 140" fill="none">
             <ellipse cx="40" cy="44" rx="30" ry="36" stroke="#303030" stroke-width="2"/>
@@ -23,14 +30,14 @@
         </div>
         <div class="card-btn-row">
           <button class="btn-add-cart" (click)="addToCart($event)">{{ addedText }}</button>
-          <button class="btn-flip-details" (click)="flip()">View Details</button>
+          <button class="btn-flip-details" (click)="flip(); $event.stopPropagation()">View Details</button>
         </div>
       </div>
     </div>
 
     <!-- BACK -->
-    <div [class]="cardClass + ' pc-back'">
-      <button class="pc-back-btn" (click)="unflip()">← Back</button>
+    <div class="product-card pc-back">
+      <button class="pc-back-btn" (click)="unflip(); $event.stopPropagation()">← Back</button>
       <div class="pc-back-header">
         <div class="card-brand">{{ product.displayBrand }}</div>
         <div class="card-product-name" style="font-size:15px;">{{ product.displayName }}</div>

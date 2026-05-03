@@ -1,4 +1,15 @@
 /* ===========================
+   CUSTOM FONTS
+=========================== */
+@font-face {
+  font-family: 'Akira Expanded';
+  src: url('/fonts/Akira Expanded Demo.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ===========================
    RESET & BASE
 =========================== */
 * {
@@ -193,7 +204,7 @@ img {
   color: #fff;
 }
 
-/* ── Sign Up / Shop Now button ── */
+/* ── Primary button — clean gold pill ── */
 .btn-primary {
   background: var(--gold);
   color: #000;
@@ -206,31 +217,47 @@ img {
   letter-spacing: 1px;
   text-transform: uppercase;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
   transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
 }
 
 .btn-primary:hover {
   background: var(--gold-light);
-  box-shadow: 0 4px 16px rgba(201,168,76,0.35);
+  box-shadow: 0 4px 20px rgba(201,168,76,0.4);
   transform: translateY(-1px);
+}
+
+/* ── Shop Now button — Akira Expanded ── */
+.btn-shop {
+  font-family: 'Akira Expanded', 'Bebas Neue', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 2px !important;
 }
 
 .btn-outline {
   background: transparent;
   color: var(--text);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 10px 22px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  padding: 11px 24px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.2);
   cursor: pointer;
-  letter-spacing: 0.5px;
-  transition: border-color 0.2s, color 0.2s;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  transition: border-color 0.2s, color 0.2s, transform 0.15s;
 }
 
 .btn-outline:hover {
   border-color: var(--gold);
   color: var(--gold);
+  transform: translateY(-1px);
 }
 
 /* ===========================
@@ -792,203 +819,425 @@ section {
 }
 
 /* ===========================
-   AMBASSADORS — LUXURY ROLEX STYLE
+   TEAM SECTION
 =========================== */
-.ambassadors-section {
-  background: var(--bg);
+.team-section {
+  background: #000;
+  border-top: 1px solid rgba(201,168,76,0.12);
+  border-bottom: 1px solid rgba(201,168,76,0.12);
   padding: 80px 60px;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-}
-
-/* Subtle radial glow */
-.ambassadors-section::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 50%;
-  transform: translateX(-50%);
-  width: 600px;
-  height: 300px;
-  background: radial-gradient(ellipse, rgba(201,168,76,0.06) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.amb-header {
-  margin-bottom: 64px;
-  position: relative;
-}
-
-.amb-subtitle {
-  font-size: 13px;
-  color: var(--text-dim);
-  letter-spacing: 0.5px;
-  margin-top: 14px;
-}
-
-/* ── Strip ── */
-.amb-strip {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  border-top: 1px solid rgba(201,168,76,0.15);
-  border-bottom: 1px solid rgba(201,168,76,0.15);
-  padding: 56px 0;
+  gap: 80px;
+  align-items: flex-start;
 }
 
-/* Vertical divider */
-.amb-divider {
-  width: 1px;
-  height: 120px;
-  background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.25), transparent);
+/* Left heading column */
+.team-left {
   flex-shrink: 0;
+  width: 280px;
+  padding-top: 8px;
 }
 
-/* Each ambassador */
-.amb-item {
+.team-left .section-title {
+  font-size: 36px;
+  margin-top: 12px;
+  line-height: 1.2;
+}
+
+.team-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.75;
+  margin-top: 18px;
+}
+
+.team-gold-rule {
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(to right, var(--gold), transparent);
+  margin-top: 28px;
+  border-radius: 1px;
+}
+
+/* Right cards grid */
+.team-cards {
   flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+/* Each card */
+.team-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 0 32px;
-  transition: transform 0.3s;
+  gap: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #111;
+  border: 1px solid rgba(255,255,255,0.07);
+  transition: border-color 0.3s, transform 0.3s;
   cursor: default;
 }
 
-.amb-item:hover {
-  transform: translateY(-4px);
+.team-card:hover {
+  border-color: rgba(201,168,76,0.3);
+  transform: translateY(-5px);
 }
 
-/* Avatar circle */
-.amb-avatar {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  border: 1px solid rgba(201,168,76,0.35);
-  background: radial-gradient(ellipse at top, rgba(201,168,76,0.12), transparent);
+/* Photo area — 280×320px equivalent ratio */
+.team-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: linear-gradient(160deg, #1a1a1a 0%, #111 100%);
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--gold);
-  margin-bottom: 6px;
-  transition: border-color 0.3s, background 0.3s;
 }
 
-.amb-item:hover .amb-avatar {
-  border-color: var(--gold);
-  background: radial-gradient(ellipse at top, rgba(201,168,76,0.2), transparent);
+/* Actual photo (hidden until file exists) */
+.team-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.4s ease;
 }
 
-/* Name */
-.amb-name {
-  font-size: 18px;
-  font-weight: 800;
+.team-img[src="images/team1.jpg"],
+.team-img[src="images/team2.jpg"],
+.team-img[src="images/team3.jpg"],
+.team-img[src="images/team4.jpg"] {
+  /* will show once real images are added */
+}
+
+.team-card:hover .team-img {
+  transform: scale(1.04);
+}
+
+/* Placeholder icon shown when no real image loads */
+.team-photo-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-dim);
+  z-index: 0;
+}
+
+/* Gold bottom border accent */
+.team-photo::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, transparent, rgba(201,168,76,0.5), transparent);
+  z-index: 2;
+}
+
+/* Name / role row */
+.team-info {
+  padding: 16px 18px 20px;
+  background: #111;
+}
+
+.team-name {
+  font-size: 15px;
+  font-weight: 700;
   color: var(--text);
-  letter-spacing: -0.3px;
+  letter-spacing: -0.2px;
+  margin-bottom: 4px;
 }
 
-/* Credential */
-.amb-credential {
+.team-role {
   font-size: 10px;
   font-weight: 700;
   color: var(--gold);
-  letter-spacing: 2.5px;
+  letter-spacing: 2px;
   text-transform: uppercase;
-}
-
-/* Event */
-.amb-event {
-  font-size: 11px;
-  color: var(--text-dim);
-  letter-spacing: 0.5px;
-}
-
-/* Stars */
-.amb-stars {
-  color: var(--gold);
-  font-size: 12px;
-  letter-spacing: 3px;
-  margin-top: 4px;
   opacity: 0.8;
 }
 
 /* ===========================
-   FAQ
+   CONCIERGE Q&A
 =========================== */
 .faq-section {
   background: var(--bg2);
+  padding: 80px 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+.faq-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 70% 50%, rgba(201,168,76,0.04) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+/* Two-column layout */
+.faq-concierge {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 48px;
+  align-items: start;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ── LEFT: Menu ── */
+.faq-menu {
   display: flex;
-  gap: 80px;
+  flex-direction: column;
+  gap: 32px;
 }
 
-.faq-left {
-  flex: 1;
-  max-width: 360px;
+.faq-menu-title {
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  margin-top: 10px;
 }
 
-.faq-left .section-title {
-  font-size: 38px;
-  margin-bottom: 12px;
-}
-
-.faq-left p {
-  font-size: 14px;
-  color: var(--text-muted);
-  line-height: 1.7;
-  margin-bottom: 28px;
-}
-
-.faq-right {
-  flex: 1;
-}
-
-.faq-item {
-  border-bottom: 1px solid var(--border);
-  padding: 20px 0;
-}
-
-.faq-question {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text);
-  transition: color 0.2s;
-}
-
-.faq-question:hover {
-  color: var(--gold);
-}
-
-.faq-question .faq-icon {
-  font-size: 20px;
-  color: var(--gold);
-  transition: transform 0.25s;
-  font-weight: 300;
-  min-width: 20px;
-  text-align: center;
-}
-
-.faq-item.open .faq-icon {
-  transform: rotate(45deg);
-}
-
-.faq-answer {
-  display: none;
+.faq-menu-sub {
   font-size: 13px;
   color: var(--text-muted);
   line-height: 1.7;
-  padding-top: 12px;
+  margin-top: 10px;
 }
 
-.faq-item.open .faq-answer {
-  display: block;
+.faq-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.faq-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  font-family: inherit;
+}
+
+.faq-menu-item:hover {
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.07);
+  transform: translateX(4px);
+}
+
+.faq-menu-item.active {
+  background: rgba(201,168,76,0.08);
+  border-color: rgba(201,168,76,0.25);
+}
+
+.faq-menu-num {
+  font-size: 10px;
+  font-weight: 800;
+  color: rgba(201,168,76,0.4);
+  letter-spacing: 1.5px;
+  flex-shrink: 0;
+  min-width: 22px;
+  transition: color 0.2s;
+}
+
+.faq-menu-item.active .faq-menu-num,
+.faq-menu-item:hover .faq-menu-num {
+  color: var(--gold);
+}
+
+.faq-menu-q {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.4;
+  transition: color 0.2s;
+}
+
+.faq-menu-item.active .faq-menu-q,
+.faq-menu-item:hover .faq-menu-q {
+  color: #fff;
+}
+
+.faq-menu-arrow {
+  font-size: 18px;
+  color: rgba(201,168,76,0);
+  transition: color 0.2s, transform 0.2s;
+}
+
+.faq-menu-item.active .faq-menu-arrow {
+  color: var(--gold);
+  transform: translateX(3px);
+}
+
+/* ── RIGHT: Display panel ── */
+.faq-display {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 440px;
+  position: relative;
+}
+
+/* Gold top bar */
+.faq-display::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+}
+
+.faq-display-corner {
+  position: absolute;
+  top: 20px; right: 20px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(201,168,76,0.4);
+  box-shadow: 0 0 8px rgba(201,168,76,0.4);
+}
+
+/* Agent header */
+.faq-agent {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 28px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.faq-agent-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c9a84c, #e0bf74);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #000;
+  flex-shrink: 0;
+}
+
+.faq-agent-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.faq-agent-status {
+  font-size: 11px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.faq-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4caf82;
+  box-shadow: 0 0 6px #4caf82;
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Chat area */
+.faq-chat {
+  flex: 1;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.faq-chat.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* User question bubble */
+.faq-bubble-user {
+  align-self: flex-end;
+  background: rgba(201,168,76,0.12);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 16px 16px 4px 16px;
+  padding: 14px 18px;
+  max-width: 80%;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.5;
+}
+
+/* Agent answer bubble */
+.faq-bubble-agent {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  max-width: 90%;
+}
+
+.faq-bubble-avatar-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c9a84c, #e0bf74);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: #000;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.faq-bubble-text {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 4px 16px 16px 16px;
+  padding: 14px 18px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+
+
+/* Responsive */
+@media (max-width: 900px) {
+  .faq-concierge { grid-template-columns: 1fr; }
+  .faq-display { min-height: 360px; }
 }
 
 /* ===========================
@@ -2078,9 +2327,9 @@ section {
   .why-heading { max-width: 100%; }
   .why-features { grid-template-columns: 1fr; }
 
-  .amb-strip { flex-wrap: wrap; gap: 40px; border: none; padding: 40px 0; }
-  .amb-divider { display: none; }
-  .amb-item { flex: 0 0 calc(50% - 20px); padding: 0; }
+  .team-section { flex-direction: column; gap: 40px; }
+  .team-left { width: 100%; }
+  .team-cards { grid-template-columns: repeat(2, 1fr); }
   .faq-section { flex-direction: column; gap: 32px; }
 
   .footer-top { grid-template-columns: 1fr 1fr; }

@@ -24,7 +24,7 @@
       Explore our curated collection of elite badminton rackets, each chosen
       for unmatched performance and craftsmanship.
     </p>
-    <button class="btn-primary" (click)="auth.openSignup()">Shop Now →</button>
+    <button class="btn-primary btn-shop" (click)="auth.openSignup()">Shop Now</button>
   </div>
 
   <!-- Dots -->
@@ -66,88 +66,65 @@
   </div>
 </div>
 
-<!-- OUR COLLECTION (PREVIEW) -->
-<!-- FEATURED SPOTLIGHT -->
-<section class="spotlight-section">
+<!-- FEATURED — VIDEO + 3D CARD CAROUSEL -->
+<section class="featured-section">
 
-  <div class="spotlight-header">
-    <div>
-      <div class="section-label">Featured</div>
-      <h2 class="section-title">Rackets Worth<br><span class="gold">Playing For</span></h2>
-    </div>
-    <button class="btn-view-all" (click)="auth.openSignup()">View Full Collection <span class="arrow">→</span></button>
-  </div>
+  <!-- LEFT: Video -->
+  <div class="featured-left">
+    <div class="section-label">Featured</div>
+    <h2 class="featured-title">Rackets Worth<br><span class="gold">Playing For</span></h2>
+    <p class="featured-desc">
+      Discover our curated selection of elite rackets — engineered for players who demand
+      the very best from their game.
+    </p>
 
-  <div class="spotlight-grid">
-
-    <!-- HERO CARD (left, large) -->
-    <div class="spotlight-hero">
-      <div class="sp-badge">Best Seller</div>
-      <div class="sp-visual">
-        <svg viewBox="0 0 80 140" fill="none">
-          <ellipse cx="40" cy="44" rx="30" ry="36" stroke="rgba(201,168,76,0.25)" stroke-width="1.5"/>
-          <line x1="40" y1="80" x2="40" y2="132" stroke="rgba(201,168,76,0.2)" stroke-width="2" stroke-linecap="round"/>
-          <rect x="30" y="126" width="20" height="10" rx="3" stroke="rgba(201,168,76,0.2)" stroke-width="1.2" fill="none"/>
-        </svg>
-      </div>
-      <div class="sp-content">
-        <div class="sp-brand">Yonex</div>
-        <h3 class="sp-name">Astrox 100ZZ</h3>
-        <p class="sp-copy">Built for aggressive smashers who demand maximum power on every swing.</p>
-        <div class="sp-footer">
-          <span class="sp-price">$299</span>
-          <button class="btn-primary" style="font-size:12px; padding:10px 20px;" (click)="auth.openSignup()">Shop Now →</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- RIGHT STACK -->
-    <div class="spotlight-stack">
-
-      <!-- Card 2 -->
-      <div class="spotlight-card">
-        <div class="sp-badge sp-badge-new">New Arrival</div>
-        <div class="sp-visual-sm">
-          <svg viewBox="0 0 80 140" fill="none">
-            <ellipse cx="40" cy="44" rx="30" ry="36" stroke="rgba(201,168,76,0.22)" stroke-width="1.5"/>
-            <line x1="40" y1="80" x2="40" y2="132" stroke="rgba(201,168,76,0.18)" stroke-width="2" stroke-linecap="round"/>
-            <rect x="30" y="126" width="20" height="10" rx="3" stroke="rgba(201,168,76,0.18)" stroke-width="1.2" fill="none"/>
+    <!-- Video block -->
+    <div class="featured-video-wrap">
+      <!-- Replace src with your actual video file or YouTube embed -->
+      <div class="featured-video-placeholder">
+        <div class="fv-play-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5,3 19,12 5,21"/>
           </svg>
         </div>
-        <div class="sp-content">
-          <div class="sp-brand">Victor</div>
-          <h3 class="sp-name">Thruster F Claw</h3>
-          <p class="sp-copy">Unleash lightning-fast smashes with aerodynamic precision.</p>
-          <div class="sp-footer">
-            <span class="sp-price">$249</span>
-            <button class="btn-primary" style="font-size:11px; padding:9px 18px;" (click)="auth.openSignup()">Shop Now →</button>
-          </div>
-        </div>
+        <span class="fv-label">Watch Now</span>
       </div>
-
-      <!-- Card 3 -->
-      <div class="spotlight-card">
-        <div class="sp-badge sp-badge-top">Top Rated</div>
-        <div class="sp-visual-sm">
-          <svg viewBox="0 0 80 140" fill="none">
-            <ellipse cx="40" cy="44" rx="30" ry="36" stroke="rgba(201,168,76,0.22)" stroke-width="1.5"/>
-            <line x1="40" y1="80" x2="40" y2="132" stroke="rgba(201,168,76,0.18)" stroke-width="2" stroke-linecap="round"/>
-            <rect x="30" y="126" width="20" height="10" rx="3" stroke="rgba(201,168,76,0.18)" stroke-width="1.2" fill="none"/>
-          </svg>
-        </div>
-        <div class="sp-content">
-          <div class="sp-brand">Li-Ning</div>
-          <h3 class="sp-name">N90 Generation IV</h3>
-          <p class="sp-copy">Olympic-grade control engineered for the modern champion.</p>
-          <div class="sp-footer">
-            <span class="sp-price">$219</span>
-            <button class="btn-primary" style="font-size:11px; padding:9px 18px;" (click)="auth.openSignup()">Shop Now →</button>
-          </div>
-        </div>
-      </div>
-
     </div>
+
   </div>
+
+  <!-- RIGHT: 3D Fan Carousel -->
+  <div class="featured-right">
+
+    <!-- Ambient glow — color shifts per card -->
+    <div class="fc-glow" [style.background]="featureCards[featureIndex()].glow"></div>
+
+    <div class="fc-scene">
+      <div class="fc-deck">
+        @for (card of featureCards; track card.name; let i = $index) {
+          <div [class]="'fc-card ' + featurePos(i)" (click)="goFeature(i)">
+            <div class="fc-img-wrap">
+              <img [src]="card.img" [alt]="card.name" class="fc-img" />
+            </div>
+            <div class="fc-card-overlay">
+              <button class="fc-shop-btn" (click)="$event.stopPropagation(); auth.openSignup()">
+                Shop Now
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Dots -->
+    <div class="fc-dots">
+      @for (card of featureCards; track card.name; let i = $index) {
+        <button class="fc-dot" [class.active]="i === featureIndex()" (click)="goFeature(i)"></button>
+      }
+    </div>
+
+  </div>
+
 </section>
 
 <!-- WHY CHOOSE — LUXURY REDESIGN -->
@@ -220,77 +197,143 @@
 
 </section>
 
-<!-- AMBASSADORS -->
-<section class="ambassadors-section">
-  <div class="amb-header">
-    <div class="section-label">Our Players</div>
-    <h2 class="section-title">Trusted by <span class="gold">Champions</span></h2>
-    <p class="amb-subtitle">Played, tested, and trusted by the Philippines' finest badminton athletes.</p>
+<!-- TEAM -->
+<section class="team-section">
+
+  <!-- Left: heading -->
+  <div class="team-left">
+    <div class="section-label">Our Team</div>
+    <h2 class="section-title">Meet <span class="gold">Badminton<br>Corner</span> Team</h2>
+    <p class="team-desc">
+      Our team of experienced professionals is committed to helping you find the perfect racket for your game.
+    </p>
+    <div class="team-gold-rule"></div>
   </div>
 
-  <div class="amb-strip">
+  <!-- Right: photo cards -->
+  <div class="team-cards">
 
-    <div class="amb-item">
-      <div class="amb-avatar">K</div>
-      <div class="amb-name">Kian Yamzon</div>
-      <div class="amb-credential">Champions of Doubles Men</div>
-      <div class="amb-event">Luzon Open · 2024</div>
-      <div class="amb-stars">★★★★★</div>
+    <div class="team-card">
+      <div class="team-photo">
+        <!-- Replace src with actual photo e.g. images/team1.jpg -->
+        <img src="images/team1.jpg" alt="Kian Yamzon" class="team-img" />
+        <div class="team-photo-placeholder">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.25">
+            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+        </div>
+      </div>
+      <div class="team-info">
+        <div class="team-name">Kian Yamzon</div>
+        <div class="team-role">Head Coach</div>
+      </div>
     </div>
 
-    <div class="amb-divider"></div>
-
-    <div class="amb-item">
-      <div class="amb-avatar">K</div>
-      <div class="amb-name">Kevin Villaver</div>
-      <div class="amb-credential">Champions of Singles Men</div>
-      <div class="amb-event">BAP Nationals · 2023</div>
-      <div class="amb-stars">★★★★★</div>
+    <div class="team-card">
+      <div class="team-photo">
+        <img src="images/team2.jpg" alt="Kevin Villaver" class="team-img" />
+        <div class="team-photo-placeholder">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.25">
+            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+        </div>
+      </div>
+      <div class="team-info">
+        <div class="team-name">Kevin Villaver</div>
+        <div class="team-role">Store Manager</div>
+      </div>
     </div>
 
-    <div class="amb-divider"></div>
-
-    <div class="amb-item">
-      <div class="amb-avatar">H</div>
-      <div class="amb-name">Hanna Belarmino</div>
-      <div class="amb-credential">Women's Doubles Gold</div>
-      <div class="amb-event">Metro Championships · 2024</div>
-      <div class="amb-stars">★★★★★</div>
+    <div class="team-card">
+      <div class="team-photo">
+        <img src="images/team3.jpg" alt="Hanna Belarmino" class="team-img" />
+        <div class="team-photo-placeholder">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.25">
+            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+        </div>
+      </div>
+      <div class="team-info">
+        <div class="team-name">Hanna Belarmino</div>
+        <div class="team-role">Stringing Expert</div>
+      </div>
     </div>
 
-    <div class="amb-divider"></div>
-
-    <div class="amb-item">
-      <div class="amb-avatar">M</div>
-      <div class="amb-name">Mikhail Respicio</div>
-      <div class="amb-credential">Mixed Doubles Champion</div>
-      <div class="amb-event">Central Luzon Cup · 2023</div>
-      <div class="amb-stars">★★★★★</div>
+    <div class="team-card">
+      <div class="team-photo">
+        <img src="images/team4.jpg" alt="Mikhail Respicio" class="team-img" />
+        <div class="team-photo-placeholder">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.25">
+            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+        </div>
+      </div>
+      <div class="team-info">
+        <div class="team-name">Mikhail Respicio</div>
+        <div class="team-role">Racket Specialist</div>
+      </div>
     </div>
 
   </div>
+
 </section>
 
-<!-- FAQ -->
+<!-- CONCIERGE Q&A -->
 <section class="faq-section">
-  <div class="faq-left">
-    <div class="section-label">Got Questions</div>
-    <h2 class="section-title">Your Questions, <span class="gold">Perfectly Answered.</span></h2>
-    <br />
-    <p>Everything you need to know about our rackets, service, and policies — all in one place.</p>
-    <a href="#"><button class="btn-outline">Still Got Questions? Contact Us →</button></a>
-  </div>
 
-  <div class="faq-right">
-    @for (faq of faqs; track faq.q; let i = $index) {
-      <div class="faq-item" [class.open]="i === openFaqIndex()">
-        <div class="faq-question" (click)="toggleFaq(i)">
-          {{ faq.q }}
-          <span class="faq-icon">+</span>
-        </div>
-        <div class="faq-answer">{{ faq.a }}</div>
+  <div class="faq-concierge">
+
+    <!-- LEFT: Question menu -->
+    <div class="faq-menu">
+      <div class="faq-menu-top">
+        <div class="section-label">Got Questions</div>
+        <h2 class="faq-menu-title">Ask Us<br><span class="gold">Anything.</span></h2>
+        <p class="faq-menu-sub">Tap a question and get an instant answer from our team.</p>
       </div>
-    }
+
+      <div class="faq-menu-list">
+        @for (faq of faqs; track faq.q; let i = $index) {
+          <button class="faq-menu-item" [class.active]="i === openFaqIndex()" (click)="selectFaq(i)">
+            <span class="faq-menu-num">{{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}</span>
+            <span class="faq-menu-q">{{ faq.q }}</span>
+            <span class="faq-menu-arrow">›</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- RIGHT: Answer display -->
+    <div class="faq-display">
+      <!-- Decorative corner -->
+      <div class="faq-display-corner"></div>
+
+      <!-- Agent header -->
+      <div class="faq-agent">
+        <div class="faq-agent-avatar">BC</div>
+        <div class="faq-agent-info">
+          <div class="faq-agent-name">Badminton Corner</div>
+          <div class="faq-agent-status">
+            <span class="faq-status-dot"></span> Support Team
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat area -->
+      <div class="faq-chat" [class.visible]="faqVisible()">
+        <!-- User question bubble -->
+        <div class="faq-bubble-user">
+          <span>{{ faqs[openFaqIndex()].q }}</span>
+        </div>
+
+        <!-- Agent answer bubble -->
+        <div class="faq-bubble-agent">
+          <div class="faq-bubble-avatar-sm">BC</div>
+          <div class="faq-bubble-text">{{ faqs[openFaqIndex()].a }}</div>
+        </div>
+      </div>
+
+    </div>
+
   </div>
 </section>
 
@@ -302,5 +345,5 @@
     Discover our complete collection of professional-grade rackets.
     Free stringing service included with every order over $100.
   </p>
-  <button class="btn-primary" style="font-size: 14px; padding: 13px 28px;" (click)="auth.openSignup()">Shop Rackets →</button>
+  <button class="btn-primary btn-shop" (click)="auth.openSignup()">Shop Rackets</button>
 </section>

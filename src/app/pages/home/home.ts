@@ -45,6 +45,59 @@ export class Home implements OnInit, OnDestroy {
     }, 5000);
   }
 
+  // 3D Feature Cards
+  featureCards = [
+    {
+      img:   'images/ad1racket.png',
+      brand: 'HUNDRED',
+      name:  'Atomic Air 78',
+      price: '$189',
+      badge: 'Superlight',
+      glow:  'radial-gradient(ellipse at 60% 40%, rgba(30,90,200,0.28) 0%, transparent 70%)',
+    },
+    {
+      img:   'images/ad2racket.png',
+      brand: 'LI-NING',
+      name:  'Bladex 900',
+      price: '$259',
+      badge: 'New Arrival',
+      glow:  'radial-gradient(ellipse at 60% 40%, rgba(200,30,120,0.28) 0%, transparent 70%)',
+    },
+    {
+      img:   'images/ad3racket.png',
+      brand: 'VICTOR',
+      name:  'Thruster Ryuga II Pro',
+      price: '$279',
+      badge: 'Pro Series',
+      glow:  'radial-gradient(ellipse at 60% 40%, rgba(100,30,200,0.28) 0%, transparent 70%)',
+    },
+  ];
+  featureIndex = signal(0);
+
+  featurePrev(): void {
+    this.featureIndex.set((this.featureIndex() - 1 + this.featureCards.length) % this.featureCards.length);
+  }
+  featureNext(): void {
+    this.featureIndex.set((this.featureIndex() + 1) % this.featureCards.length);
+  }
+  goFeature(i: number): void {
+    this.featureIndex.set(i);
+    clearInterval(this.featureTimer);
+    this.featureTimer = setInterval(() => {
+      this.featureIndex.set((this.featureIndex() + 1) % this.featureCards.length);
+    }, 3000);
+  }
+
+  /** Returns position class for each card relative to active index */
+  featurePos(i: number): string {
+    const total = this.featureCards.length;
+    const active = this.featureIndex();
+    const diff = (i - active + total) % total;
+    if (diff === 0) return 'fc-active';
+    if (diff === 1) return 'fc-right';
+    return 'fc-left';
+  }
+
   allProducts = this.productService.getAll();
   activeFilter = signal('all');
 
@@ -83,10 +136,16 @@ export class Home implements OnInit, OnDestroy {
 
   private testimonialTimer: any;
 
+  private featureTimer: any;
+
   ngOnInit(): void {
     this.heroTimer = setInterval(() => {
       this.heroIndex.set((this.heroIndex() + 1) % this.heroSlides.length);
     }, 5000);
+
+    this.featureTimer = setInterval(() => {
+      this.featureIndex.set((this.featureIndex() + 1) % this.featureCards.length);
+    }, 3000);
 
     this.testimonialTimer = setInterval(() => {
       this.currentTestimonial.set((this.currentTestimonial() + 1) % this.testimonials.length);
@@ -96,17 +155,27 @@ export class Home implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     clearInterval(this.heroTimer);
     clearInterval(this.testimonialTimer);
+    clearInterval(this.featureTimer);
   }
 
   goToTestimonial(i: number): void {
     this.currentTestimonial.set(i);
   }
 
-  // FAQ
+  // FAQ / Concierge
   openFaqIndex = signal(0);
+  faqVisible = signal(true);
 
   toggleFaq(index: number): void {
     this.openFaqIndex.set(this.openFaqIndex() === index ? -1 : index);
+  }
+
+  selectFaq(i: number): void {
+    this.faqVisible.set(false);
+    setTimeout(() => {
+      this.openFaqIndex.set(i);
+      this.faqVisible.set(true);
+    }, 180);
   }
 
   faqs = [
