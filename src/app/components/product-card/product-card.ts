@@ -16,24 +16,34 @@ export class ProductCard {
   @Input() product!: Product;
   @Input() cardClass = 'product-card';
 
-  modal    = inject(ModalService);
-  cart     = inject(CartService);
-  userSvc  = inject(UserService);
+  modal     = inject(ModalService);
+  cart      = inject(CartService);
+  userSvc   = inject(UserService);
   authModal = inject(AuthModalService);
+
   addedText = 'Add to Cart';
+  errorText = '';
   flipped = signal(false);
 
   flip()   { this.flipped.set(true);  }
   unflip() { this.flipped.set(false); }
 
-  addToCart(e: Event): void {
+  async addToCart(e: Event): Promise<void> {
     e.stopPropagation();
     if (!this.userSvc.isLoggedIn()) {
       this.authModal.openSignup();
       return;
     }
-    this.cart.add(this.product);
-    this.addedText = '✓ Added!';
-    setTimeout(() => this.addedText = 'Add to Cart', 1500);
+
+    this.errorText = '';
+    const success = await this.cart.add(this.product, 1);
+
+    if (success) {
+      this.addedText = '✓ Added!';
+      setTimeout(() => this.addedText = 'Add to Cart', 1500);
+    } else {
+      this.errorText = this.cart.cartError ?? '';
+      setTimeout(() => this.errorText = '', 3000);
+    }
   }
 }

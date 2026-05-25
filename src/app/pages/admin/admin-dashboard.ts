@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, computed } from '@angular/core';
+import { Component, inject, signal, OnInit, OnDestroy, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TitleCasePipe } from '@angular/common';
@@ -11,7 +11,7 @@ import { ProductService, Product } from '../../services/product';
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
 })
-export class AdminDashboard implements OnInit {
+export class AdminDashboard implements OnInit, OnDestroy {
   private router = inject(Router);
   userService = inject(UserService);
   productService = inject(ProductService);
@@ -77,6 +77,11 @@ export class AdminDashboard implements OnInit {
   async ngOnInit(): Promise<void> {
     await this.productService.loadAll();
     this.stats[2].value = this.productService.products().length.toString();
+    this.productService.subscribeToQuantityChanges(); // ← added
+  }
+
+  ngOnDestroy(): void {
+    this.productService.unsubscribe(); // ← added
   }
 
   openAddModal(): void {

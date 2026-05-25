@@ -85,11 +85,16 @@
               </div>
 
               <!-- Qty controls -->
-              <div class="cart-qty-wrap">
-                <button class="cart-qty-btn" (click)="dec(item.product.id!, item.qty)">−</button>
-                <span class="cart-qty-num">{{ item.qty }}</span>
-                <button class="cart-qty-btn" (click)="inc(item.product.id!, item.qty)">+</button>
-              </div>
+<div class="cart-qty-col">
+  <div class="cart-qty-wrap">
+    <button class="cart-qty-btn" (click)="dec(item.product.id!, item.qty)">−</button>
+    <span class="cart-qty-num">{{ item.qty }}</span>
+    <button class="cart-qty-btn" (click)="inc(item.product.id!, item.qty)">+</button>
+  </div>
+  @if (itemErrors[item.product.id!]) {
+    <div class="cart-item-error">⚠ {{ itemErrors[item.product.id!] }}</div>
+  }
+</div>
 
               <!-- Price -->
               <div class="cart-item-price">

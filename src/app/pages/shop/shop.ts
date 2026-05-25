@@ -30,9 +30,15 @@ export class Shop implements OnInit, OnDestroy {
 
     // Fetch products from Supabase
     await this.productService.loadAll();
+
+    // ← Subscribe to live quantity updates
+    this.productService.subscribeToQuantityChanges();
   }
 
-  ngOnDestroy(): void { clearInterval(this.slideTimer); }
+  ngOnDestroy(): void {
+    clearInterval(this.slideTimer);
+    this.productService.unsubscribe(); // ← Clean up realtime channel
+  }
 
   searchVal = signal('');
   brandVal  = signal('');

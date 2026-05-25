@@ -20,23 +20,48 @@ export class Cart {
   paymentMethod = signal<'cash' | 'gcash'>('cash');
   gcashStep = signal<'none' | 'qr' | 'processing' | 'done'>('none');
 
+  itemErrors: Record<number, string> = {};
+  orderError = '';
+
   dec(productId: number, currentQty: number): void {
+    this.itemErrors[productId] = '';
     this.cartService.updateQty(productId, currentQty - 1);
   }
 
-  inc(productId: number, currentQty: number): void {
-    this.cartService.updateQty(productId, currentQty + 1);
+  async inc(productId: number, currentQty: number): Promise<void> {
+    this.itemErrors[productId] = '';
+
+    const items = await new Promise<any[]>(resolve => {
+      this.cartService.items$.subscribe(i => resolve(i)).unsubscribe();
+    });
+    const cartItem = items.find(i => i.product.id === productId);
+    if (!cartItem) return;
+
+    const success = await this.cartService.add(cartItem.product, 1);
+
+    if (!success) {
+      this.itemErrors[productId] = this.cartService.cartError ?? '';
+      setTimeout(() => this.itemErrors[productId] = '', 3000);
+    }
   }
 
   remove(productId: number): void {
     this.cartService.remove(productId);
   }
 
-  placeOrder(): void {
+  async placeOrder(): Promise<void> {
+    this.orderError = '';
+
+    const result = await this.cartService.placeOrder();
+
+    if (!result.success) {
+      this.orderError = result.message;
+      return;
+    }
+
     if (this.paymentMethod() === 'gcash') {
       this.gcashStep.set('qr');
     } else {
-      this.cartService.clear();
       this.checked.set(true);
     }
   }

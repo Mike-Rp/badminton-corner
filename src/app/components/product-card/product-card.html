@@ -6,14 +6,14 @@
       <div class="card-img-area">
         <span class="card-badge" *ngIf="product.badge">{{ product.badge }}</span>
         <img *ngIf="product.image_url || product.img"
-  [src]="product.image_url || 'images/products/' + product.img"
+          [src]="product.image_url || 'images/products/' + product.img"
           [alt]="product.displayName"
           class="card-real-img"
           [class.align-yonex]="product.brand.toLowerCase().includes('yonex')"
           [class.align-victor]="product.brand.toLowerCase().includes('victor')"
           [class.align-lining]="product.brand.toLowerCase().includes('li-ning') || product.brand.toLowerCase().includes('lining')"
         />
-       <div class="card-placeholder" *ngIf="!product.image_url && !product.img">
+        <div class="card-placeholder" *ngIf="!product.image_url && !product.img">
           <svg viewBox="0 0 80 140" fill="none">
             <ellipse cx="40" cy="44" rx="30" ry="36" stroke="#303030" stroke-width="2"/>
             <line x1="40" y1="80" x2="40" y2="132" stroke="#303030" stroke-width="3" stroke-linecap="round"/>
@@ -28,6 +28,10 @@
           <span class="card-price">{{ product.displayPrice }}</span>
           <span class="card-old-price" *ngIf="product.oldPrice">{{ product.oldPrice }}</span>
         </div>
+
+        <!-- error message -->
+        <div class="card-error" *ngIf="errorText">⚠ {{ errorText }}</div>
+
         <div class="card-btn-row">
           <button class="btn-add-cart" (click)="addToCart($event)">{{ addedText }}</button>
           <button class="btn-flip-details" (click)="flip(); $event.stopPropagation()">View Details</button>
@@ -51,6 +55,10 @@
         <span class="card-price">{{ product.displayPrice }}</span>
         <span class="card-old-price" *ngIf="product.oldPrice">{{ product.oldPrice }}</span>
       </div>
+
+      <!-- error message -->
+      <div class="card-error" *ngIf="errorText">⚠ {{ errorText }}</div>
+
       <button class="btn-add-cart" (click)="addToCart($event)">{{ addedText }}</button>
     </div>
 

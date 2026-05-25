@@ -30,6 +30,8 @@ export class ProductService {
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
 
+  private channel: any = null;
+
   async loadAll(): Promise<void> {
     this.isLoading.set(true);
     const { data, error } = await supabaseClient
@@ -149,18 +151,46 @@ export class ProductService {
   }
 
   private format(p: any): Product {
-  return {
-    ...p,
-    name: p.racket,
-    displayBrand: p.brand?.toUpperCase(),
-    displayName: p.racket,
-    displayPrice: `₱${p.price?.toLocaleString()}`,
-    desc: p.description,  // ← add this line
-  };
-}
+    return {
+      ...p,
+      name: p.racket,
+      displayBrand: p.brand?.toUpperCase(),
+      displayName: p.racket,
+      displayPrice: `₱${p.price?.toLocaleString()}`,
+      desc: p.description,
+    };
+  }
 
   // Keep old method for backward compatibility
   getAll(): Product[] {
     return this.products();
+  }
+
+  subscribeToQuantityChanges(): void {
+    if (this.channel) return;
+
+    this.channel = supabaseClient
+      .channel('product-stock-updates')
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'products' },
+        (payload) => {
+          this.products.update(list =>
+            list.map(p =>
+              p.id === payload.new['id']
+                ? { ...p, quantity: payload.new['quantity'] }
+                : p
+            )
+          );
+        }
+      )
+      .subscribe();
+  }
+
+  unsubscribe(): void {
+    if (this.channel) {
+      supabaseClient.removeChannel(this.channel);
+      this.channel = null;
+    }
   }
 }
