@@ -54,9 +54,5 @@ export class Profile {
     this.router.navigate(['/']);
   }
 
-  orders = [
-    { id: '#BC-00124', date: 'Apr 20, 2025', product: 'Yonex Astrox 100ZZ', status: 'Delivered', total: '$299' },
-    { id: '#BC-00098', date: 'Mar 15, 2025', product: 'Victor Thruster F Claw', status: 'Shipped', total: '$249' },
-    { id: '#BC-00071', date: 'Feb 02, 2025', product: 'Li-Ning N90 Gen IV', status: 'Delivered', total: '$219' },
-  ];
+
 }

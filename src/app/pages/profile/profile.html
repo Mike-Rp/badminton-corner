@@ -72,35 +72,5 @@
       }
     </div>
 
-    <!-- Order History -->
-    <div class="profile-card">
-      <div class="profile-card-header">
-        <h2 class="profile-card-title">Order History</h2>
-      </div>
-
-      <div class="orders-table">
-        <div class="orders-head">
-          <span>Order ID</span>
-          <span>Date</span>
-          <span>Product</span>
-          <span>Status</span>
-          <span>Total</span>
-        </div>
-        @for (order of orders; track order.id) {
-          <div class="orders-row">
-            <span class="order-id">{{ order.id }}</span>
-            <span>{{ order.date }}</span>
-            <span>{{ order.product }}</span>
-            <span>
-              <span class="order-status" [class]="'status-' + order.status.toLowerCase()">
-                {{ order.status }}
-              </span>
-            </span>
-            <span class="order-total">{{ order.total }}</span>
-          </div>
-        }
-      </div>
-    </div>
-
-  </div>
+    
 </div>

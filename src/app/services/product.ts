@@ -40,7 +40,7 @@ export class ProductService {
     if (error) {
       this.errorMessage.set(error.message);
     } else {
-      this.products.set((data ?? []).map(p => this.format(p)));
+      this.products.set((data ?? []).map((p: any) => this.format(p)));
     }
     this.isLoading.set(false);
   }

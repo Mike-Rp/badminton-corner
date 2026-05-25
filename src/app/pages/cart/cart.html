@@ -55,13 +55,22 @@
           @for (item of (cartService.items$ | async) ?? []; track item.product.id) {
             <div class="cart-item">
 
-              <!-- Product image placeholder -->
+              <!-- Product image -->
               <div class="cart-item-img">
-                <svg viewBox="0 0 80 140" fill="none" class="cart-racket-svg">
-                  <ellipse cx="40" cy="44" rx="30" ry="36" stroke="#303030" stroke-width="2"/>
-                  <line x1="40" y1="80" x2="40" y2="132" stroke="#303030" stroke-width="3" stroke-linecap="round"/>
-                  <rect x="30" y="126" width="20" height="10" rx="3" stroke="#303030" stroke-width="1.5" fill="#1a1a1a"/>
-                </svg>
+                @if (item.product.image_url || item.product.img) {
+                  <img
+                    [src]="item.product.image_url || item.product.img"
+                    [alt]="item.product.name"
+                    class="cart-item-photo"
+                    (error)="onImgError($event)"
+                  />
+                } @else {
+                  <svg viewBox="0 0 80 140" fill="none" class="cart-racket-svg">
+                    <ellipse cx="40" cy="44" rx="30" ry="36" stroke="#303030" stroke-width="2"/>
+                    <line x1="40" y1="80" x2="40" y2="132" stroke="#303030" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="30" y="126" width="20" height="10" rx="3" stroke="#303030" stroke-width="1.5" fill="#1a1a1a"/>
+                  </svg>
+                }
               </div>
 
               <!-- Info -->
@@ -135,6 +144,44 @@
               </div>
             }
 
+            <!-- Payment Method -->
+            <div class="cart-payment-wrap">
+              <label class="cart-payment-label">Payment Method</label>
+              <div class="cart-payment-options">
+
+                <label class="cart-payment-option" [class.active]="paymentMethod() === 'cash'"
+                  (click)="paymentMethod.set('cash')">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <rect x="2" y="6" width="20" height="12" rx="2"/>
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M6 12h.01M18 12h.01"/>
+                  </svg>
+                  <span>Cash on Delivery</span>
+                  <div class="cart-payment-radio"></div>
+                </label>
+
+                <label class="cart-payment-option" [class.active]="paymentMethod() === 'gcash'"
+                  (click)="paymentMethod.set('gcash')">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <rect x="5" y="2" width="14" height="20" rx="2"/>
+                    <path d="M12 18h.01"/>
+                  </svg>
+                  <span>GCash</span>
+                  <div class="cart-payment-radio"></div>
+                </label>
+
+              </div>
+
+              @if (paymentMethod() === 'gcash') {
+                <div class="cart-gcash-note">
+                  <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
+                  </svg>
+                  GCash number will be provided upon order confirmation.
+                </div>
+              }
+            </div>
+
             <button class="cart-btn-checkout" (click)="placeOrder()">
               Place Order
             </button>
@@ -155,5 +202,104 @@
     }
 
   </div>
+
+  <!-- GCASH MOCK GATEWAY -->
+  @if (gcashStep() !== 'none') {
+    <div class="gcash-overlay">
+      <div class="gcash-modal">
+
+        <!-- HEADER -->
+        <div class="gcash-modal-header">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect x="5" y="2" width="14" height="20" rx="2"/>
+            <path d="M12 18h.01"/>
+          </svg>
+          <span>GCash Payment</span>
+          @if (gcashStep() === 'qr') {
+            <button class="gcash-close" (click)="cancelGcash()">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/>
+              </svg>
+            </button>
+          }
+        </div>
+
+        <!-- QR STEP -->
+        @if (gcashStep() === 'qr') {
+          <div class="gcash-body">
+            <p class="gcash-instruction">Scan the QR code using your GCash app to pay</p>
+            <div class="gcash-amount">{{ fmt(total) }}</div>
+
+            <!-- Mock QR Code -->
+            <div class="gcash-qr-wrap">
+              <svg viewBox="0 0 200 200" width="180" height="180" xmlns="http://www.w3.org/2000/svg">
+                <!-- top-left finder -->
+                <rect x="10" y="10" width="60" height="60" rx="4" fill="none" stroke="#fff" stroke-width="4"/>
+                <rect x="22" y="22" width="36" height="36" rx="2" fill="#fff"/>
+                <rect x="30" y="30" width="20" height="20" rx="1" fill="#111"/>
+                <!-- top-right finder -->
+                <rect x="130" y="10" width="60" height="60" rx="4" fill="none" stroke="#fff" stroke-width="4"/>
+                <rect x="142" y="22" width="36" height="36" rx="2" fill="#fff"/>
+                <rect x="150" y="30" width="20" height="20" rx="1" fill="#111"/>
+                <!-- bottom-left finder -->
+                <rect x="10" y="130" width="60" height="60" rx="4" fill="none" stroke="#fff" stroke-width="4"/>
+                <rect x="22" y="142" width="36" height="36" rx="2" fill="#fff"/>
+                <rect x="30" y="150" width="20" height="20" rx="1" fill="#111"/>
+                <!-- data dots -->
+                <rect x="90" y="10" width="8" height="8" fill="#fff"/><rect x="104" y="10" width="8" height="8" fill="#fff"/>
+                <rect x="90" y="24" width="8" height="8" fill="#fff"/><rect x="118" y="24" width="8" height="8" fill="#fff"/>
+                <rect x="104" y="38" width="8" height="8" fill="#fff"/><rect x="90" y="52" width="8" height="8" fill="#fff"/>
+                <rect x="118" y="52" width="8" height="8" fill="#fff"/><rect x="104" y="66" width="8" height="8" fill="#fff"/>
+                <rect x="90" y="80" width="8" height="8" fill="#fff"/><rect x="118" y="80" width="8" height="8" fill="#fff"/>
+                <rect x="10" y="90" width="8" height="8" fill="#fff"/><rect x="24" y="90" width="8" height="8" fill="#fff"/>
+                <rect x="38" y="90" width="8" height="8" fill="#fff"/><rect x="52" y="104" width="8" height="8" fill="#fff"/>
+                <rect x="10" y="104" width="8" height="8" fill="#fff"/><rect x="38" y="118" width="8" height="8" fill="#fff"/>
+                <rect x="130" y="90" width="8" height="8" fill="#fff"/><rect x="144" y="104" width="8" height="8" fill="#fff"/>
+                <rect x="158" y="90" width="8" height="8" fill="#fff"/><rect x="172" y="104" width="8" height="8" fill="#fff"/>
+                <rect x="130" y="118" width="8" height="8" fill="#fff"/><rect x="158" y="118" width="8" height="8" fill="#fff"/>
+                <rect x="90" y="130" width="8" height="8" fill="#fff"/><rect x="104" y="144" width="8" height="8" fill="#fff"/>
+                <rect x="118" y="130" width="8" height="8" fill="#fff"/><rect x="90" y="158" width="8" height="8" fill="#fff"/>
+                <rect x="118" y="158" width="8" height="8" fill="#fff"/><rect x="104" y="172" width="8" height="8" fill="#fff"/>
+                <rect x="90" y="172" width="8" height="8" fill="#fff"/><rect x="118" y="172" width="8" height="8" fill="#fff"/>
+                <rect x="144" y="130" width="8" height="8" fill="#fff"/><rect x="172" y="144" width="8" height="8" fill="#fff"/>
+                <rect x="158" y="158" width="8" height="8" fill="#fff"/><rect x="144" y="172" width="8" height="8" fill="#fff"/>
+              </svg>
+            </div>
+
+            <p class="gcash-ref">Ref No: GC-{{ total }}-BC</p>
+
+            <button class="gcash-pay-btn" (click)="confirmGcashPayment()">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Payment Successful
+            </button>
+          </div>
+        }
+
+        <!-- PROCESSING STEP -->
+        @if (gcashStep() === 'processing') {
+          <div class="gcash-body gcash-processing">
+            <div class="gcash-spinner"></div>
+            <p>Verifying payment...</p>
+          </div>
+        }
+
+        <!-- DONE STEP -->
+        @if (gcashStep() === 'done') {
+          <div class="gcash-body gcash-done">
+            <div class="gcash-check">
+              <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <p class="gcash-done-text">Payment Confirmed!</p>
+            <p class="gcash-done-sub">Redirecting...</p>
+          </div>
+        }
+
+      </div>
+    </div>
+  }
 
 }

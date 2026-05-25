@@ -8,9 +8,11 @@ export interface CartItem {
   qty: number;
 }
 
+const CART_KEY = 'badminton_cart';
+
 @Injectable({ providedIn: 'root' })
 export class CartService {
-  private _items = new BehaviorSubject<CartItem[]>([]);
+  private _items = new BehaviorSubject<CartItem[]>(this.loadFromStorage());
 
   items$ = this._items.asObservable();
 
@@ -24,25 +26,25 @@ export class CartService {
     const existing = items.find(i => i.product.id === product.id);
     if (existing) {
       existing.qty++;
-      this._items.next([...items]);
+      this.update([...items]);
     } else {
-      this._items.next([...items, { product, qty: 1 }]);
+      this.update([...items, { product, qty: 1 }]);
     }
   }
 
   remove(productId: number): void {
-    this._items.next(this._items.value.filter(i => i.product.id !== productId));
+    this.update(this._items.value.filter(i => i.product.id !== productId));
   }
 
   updateQty(productId: number, qty: number): void {
     if (qty <= 0) { this.remove(productId); return; }
-    this._items.next(
+    this.update(
       this._items.value.map(i => i.product.id === productId ? { ...i, qty } : i)
     );
   }
 
   clear(): void {
-    this._items.next([]);
+    this.update([]);
   }
 
   get subtotal(): number {
@@ -51,5 +53,19 @@ export class CartService {
 
   get itemCount(): number {
     return this._items.value.reduce((sum, i) => sum + i.qty, 0);
+  }
+
+  private update(items: CartItem[]): void {
+    this._items.next(items);
+    localStorage.setItem(CART_KEY, JSON.stringify(items));
+  }
+
+  private loadFromStorage(): CartItem[] {
+    try {
+      const stored = localStorage.getItem(CART_KEY);
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
   }
 }

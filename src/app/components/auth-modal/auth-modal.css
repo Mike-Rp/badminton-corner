@@ -211,3 +211,11 @@
   text-align: center;
   margin-bottom: 8px;
 }
+
+.am-eye svg {
+  color: rgba(255,255,255,0.5);
+  display: block;
+}
+.am-eye:hover svg {
+  color: #fff;
+}
