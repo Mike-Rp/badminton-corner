@@ -668,3 +668,21 @@ select.modal-input option { background: #1a1a1a; color: #fff; }
   padding-bottom: 12px;
   border-bottom: 1px solid rgba(255,255,255,0.05);
 }
+
+.admin-empty-orders {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 60px 0;
+  color: #444;
+}
+
+.admin-empty-orders p {
+  font-size: 0.9rem;
+}
+
+.admin-status-select option {
+  background: #1a1a1a;
+  color: #fff;
+}

@@ -72,5 +72,64 @@
       }
     </div>
 
-    
+    <!-- My Orders -->
+    <div class="profile-card" style="margin-top: 24px;">
+      <div class="profile-card-header">
+        <h2 class="profile-card-title">My Orders</h2>
+      </div>
+
+      @if (orderService.orders().length === 0) {
+        <p style="color: #666; font-size: 0.88rem; padding: 16px 0;">No orders yet.</p>
+      } @else {
+        <div class="profile-orders-list">
+          @for (order of orderService.orders(); track order.id) {
+            <div class="profile-order-card">
+              <div class="profile-order-header">
+                <span class="profile-order-id">{{ order.id }}</span>
+                <span class="profile-order-date">{{ order.date }}</span>
+                <span class="profile-order-status" [class]="'status-' + order.status.toLowerCase()">
+                  {{ order.status }}
+                </span>
+              </div>
+              <div class="profile-order-items">
+                @for (item of order.items; track item.productId) {
+                  <div class="profile-order-item">
+                    <div class="profile-order-img">
+                      @if (item.image_url) {
+                        <img [src]="item.image_url" [alt]="item.name" />
+                      }
+                    </div>
+                    <div class="profile-order-info">
+                      <span class="profile-order-brand">{{ item.brand }}</span>
+                      <span class="profile-order-name">{{ item.name }}</span>
+                      <span class="profile-order-qty">x{{ item.qty }}</span>
+                    </div>
+                    <span class="profile-order-price">{{ fmt(item.price * item.qty) }}</span>
+                  </div>
+                }
+              </div>
+              <div class="profile-order-footer">
+  <span class="profile-order-payment">
+    {{ order.paymentMethod === 'gcash' ? 'GCash' : 'Cash on Delivery' }}
+  </span>
+  <div class="profile-order-footer-right">
+    <span class="profile-order-total">Total: {{ fmt(order.total) }}</span>
+    @if (order.status === 'Delivered') {
+      <button class="profile-received-btn" (click)="markReceived(order.id)">
+        Mark as Received
+      </button>
+    }
+    @if (order.status === 'Received') {
+      <span class="profile-received-badge">✓ Received</span>
+    }
+  </div>
+</div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+  </div>
+
 </div>

@@ -7,7 +7,6 @@
       <div class="sc-label">{{ slide.label }}</div>
     </div>
   }
-  <!-- Dots -->
   <div class="sc-dots">
     @for (slide of shopSlides; track slide.img; let i = $index) {
       <button class="sc-dot" [class.active]="i === shopSlideIndex()" (click)="goSlide(i)"></button>
@@ -23,29 +22,32 @@
         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35" stroke-linecap="round"/>
       </svg>
       <input type="text" placeholder="Search rackets..."
-        [value]="searchVal()" (input)="searchVal.set($any($event.target).value)" />
+        [value]="searchVal()"
+        (input)="searchVal.set($any($event.target).value); onFilterChange()" />
     </div>
-    <select class="select-filter" [value]="brandVal()" (change)="brandVal.set($any($event.target).value)">
+    <select class="select-filter" [value]="brandVal()"
+      (change)="brandVal.set($any($event.target).value); onFilterChange()">
       <option value="">All Brands</option>
       <option value="yonex">Yonex</option>
       <option value="victor">Victor</option>
       <option value="lining">Li-Ning</option>
       <option value="apacs">APACS</option>
+      <option value="babolat">Babolat</option>
+      <option value="kawasaki">Kawasaki</option>
+      <option value="forza">Forza</option>
     </select>
-    <select class="select-filter" [value]="levelVal()" (change)="levelVal.set($any($event.target).value)">
+    <select class="select-filter" [value]="levelVal()"
+      (change)="levelVal.set($any($event.target).value); onFilterChange()">
       <option value="">All Levels</option>
       <option value="pro">Pro</option>
       <option value="advanced">Advanced</option>
       <option value="intermediate">Intermediate</option>
     </select>
-    <select class="select-filter" [value]="flexVal()" (change)="flexVal.set($any($event.target).value)">
-      <option value="">All Flex</option>
-      <option value="stiff">Stiff</option>
-      <option value="extra-stiff">Extra Stiff</option>
-    </select>
+   
     <div class="sort-box">
       Sort:
-      <select [value]="sortVal()" (change)="sortVal.set($any($event.target).value)">
+      <select [value]="sortVal()"
+        (change)="sortVal.set($any($event.target).value); onFilterChange()">
         <option value="default">Featured</option>
         <option value="price-asc">Price ↑</option>
         <option value="price-desc">Price ↓</option>
@@ -55,17 +57,48 @@
   </div>
 </div>
 
+<!-- RESULTS COUNT -->
 <div class="results-count">
-  Showing <span>{{ shown }}</span> of <span>{{ total }}</span> results
+  @if (total > 0) {
+    Showing <span>{{ startItem }}–{{ endItem }}</span> of <span>{{ total }}</span> results
+  } @else {
+    No results found
+  }
 </div>
 
+<!-- PRODUCT GRID -->
 <div class="shop-grid-section">
   <div class="shop-product-grid">
-    @for (product of filteredProducts(); track product.id) {
+    @for (product of paginatedProducts(); track product.id) {
       <app-product-card [product]="product" cardClass="shop-product-card"></app-product-card>
     }
-    @if (shown === 0) {
-      <div class="no-results" style="display:block;">No rackets found matching your filters.</div>
+    @if (total === 0) {
+      <div class="no-results">No rackets found matching your filters.</div>
     }
   </div>
 </div>
+
+<!-- PAGINATION -->
+@if (totalPages() > 1) {
+  <div class="shop-pagination">
+    <button class="page-btn page-arrow"
+      [disabled]="currentPage() === 1"
+      (click)="goToPage(currentPage() - 1)">
+      ←
+    </button>
+
+    @for (page of pageNumbers(); track page) {
+      <button class="page-btn"
+        [class.active]="page === currentPage()"
+        (click)="goToPage(page)">
+        {{ page }}
+      </button>
+    }
+
+    <button class="page-btn page-arrow"
+      [disabled]="currentPage() === totalPages()"
+      (click)="goToPage(currentPage() + 1)">
+      →
+    </button>
+  </div>
+}

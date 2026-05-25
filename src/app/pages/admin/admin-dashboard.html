@@ -127,33 +127,51 @@
   <div class="admin-section-header">
     <h1 class="admin-title">Order Management</h1>
   </div>
-  <div class="admin-table">
-    <div class="admin-table-head orders-head">
-      <span>Order ID</span>
-      <span>Customer</span>
-      <span>Product</span>
-      <span>Date</span>
-      <span>Total</span>
-      <span>Status</span>
+
+  @if (orderService.orders().length === 0) {
+    <div class="admin-empty-orders">
+      <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/>
+        <path d="M9 7h6M9 11h6M9 15h4"/>
+      </svg>
+      <p>No orders yet.</p>
     </div>
-    @for (order of orders; track order.id) {
-      <div class="admin-table-row orders-row">
-        <span class="admin-id">{{ order.id }}</span>
-        <span>{{ order.customer }}</span>
-        <span>{{ order.product }}</span>
-        <span>{{ order.date }}</span>
-        <span class="admin-price">{{ order.total }}</span>
-        <span>
-          <select class="admin-status-select" [value]="order.status"
-            (change)="updateStatus(order, $any($event.target).value)">
-            @for (s of orderStatuses; track s) {
-              <option [value]="s" [selected]="s === order.status">{{ s }}</option>
-            }
-          </select>
-        </span>
+  } @else {
+    <div class="admin-table">
+      <div class="admin-table-head orders-head">
+        <span>Order ID</span>
+        <span>Date</span>
+        <span>Items</span>
+        <span>Payment</span>
+        <span>Total</span>
+        <span>Status</span>
       </div>
-    }
-  </div>
+      @for (order of orderService.orders(); track order.id) {
+        <div class="admin-table-row orders-row">
+          <span class="admin-id">{{ order.id }}</span>
+          <span>{{ order.date }}</span>
+          <span>
+            @for (item of order.items; track item.productId) {
+              <div style="font-size: 0.78rem; color: #aaa;">
+                {{ item.brand }} {{ item.name }} x{{ item.qty }}
+              </div>
+            }
+          </span>
+          <span style="text-transform: capitalize;">{{ order.paymentMethod === 'gcash' ? 'GCash' : 'Cash' }}</span>
+          <span class="admin-price">{{ fmt(order.total) }}</span>
+          <span>
+            <select class="admin-status-select" [value]="order.status"
+              (change)="updateStatus(order, $any($event.target).value)">
+              @for (s of orderStatuses; track s) {
+                <option [value]="s" [selected]="s === order.status">{{ s }}</option>
+              }
+            </select>
+          </span>
+        </div>
+      }
+    </div>
+  }
+
 }
 
     <!-- ANALYTICS TAB -->

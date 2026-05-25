@@ -1,6 +1,6 @@
 <nav class="navbar">
 
-  <a routerLink="/" class="nav-logo">
+  <a [routerLink]="userService.isLoggedIn() && userService.user()?.role === 'customer' ? '/shop' : '/'" class="nav-logo">
     <img src="images/LOGOBADMINTONCORNER.png" alt="Badminton Corner" />
   </a>
 

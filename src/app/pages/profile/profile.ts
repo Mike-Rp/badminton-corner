@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../../services/user';
+import { OrderService } from '../../services/order';
 
 @Component({
   selector: 'app-profile',
@@ -11,6 +12,7 @@ import { UserService } from '../../services/user';
 })
 export class Profile {
   userService = inject(UserService);
+  orderService = inject(OrderService);
   private router = inject(Router);
 
   editing = signal(false);
@@ -43,16 +45,21 @@ export class Profile {
   goBack(): void {
     const role = this.userService.user()?.role;
     if (role === 'admin') {
-      this.router.navigate(['/admin']);
+      this.router.navigate(['/admin/dashboard']);
     } else {
-      this.router.navigate(['/']);
+      this.router.navigate(['/shop']);
     }
+  }
+
+  fmt(n: number): string {
+    return '₱' + n.toLocaleString('en-PH');
   }
 
   async logout(): Promise<void> {
     await this.userService.logout();
     this.router.navigate(['/']);
   }
-
-
+  markReceived(orderId: string): void {
+  this.orderService.markAsReceived(orderId);
+}
 }

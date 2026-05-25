@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { TitleCasePipe } from '@angular/common';
 import { UserService } from '../../services/user';
 import { ProductService, Product } from '../../services/product';
+import { OrderService } from '../../services/order';
+import { Order } from '../../models/order.model';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -15,6 +17,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
   private router = inject(Router);
   userService = inject(UserService);
   productService = inject(ProductService);
+  orderService = inject(OrderService);
 
   activeTab = signal<'products' | 'orders' | 'analytics'>('products');
   showModal = signal(false);
@@ -56,32 +59,39 @@ export class AdminDashboard implements OnInit, OnDestroy {
   };
 
   levels = ['pro', 'advanced', 'intermediate', 'beginner'];
-
-  orders = [
-    { id: '#BC-00124', customer: 'Marina Chen',   product: 'Astrox 100ZZ',     status: 'Delivered', total: '₱18,500', date: 'Apr 20' },
-    { id: '#BC-00125', customer: 'James Yap',      product: 'Nanoflare 1000Z',  status: 'Shipped',   total: '₱17,800', date: 'Apr 22' },
-    { id: '#BC-00126', customer: 'Aisha Rahman',   product: 'Thruster F Claw',  status: 'Pending',   total: '₱13,500', date: 'Apr 24' },
-    { id: '#BC-00127', customer: 'Kian Yamzon',    product: 'N90 Generation IV',status: 'Delivered', total: '₱12,000', date: 'Apr 25' },
-    { id: '#BC-00128', customer: 'Kevin Villaver', product: 'Auraspeed 90K',    status: 'Pending',   total: '₱11,200', date: 'Apr 26' },
-  ];
-
   orderStatuses = ['Pending', 'Shipped', 'Delivered'];
 
   stats = [
-    { label: 'Total Sales',  value: '₱12,480', sub: '+18% this month', icon: '💰' },
-    { label: 'Orders',       value: '84',       sub: '5 pending today', icon: '📦' },
-    { label: 'Products',     value: '0',        sub: 'In catalog',      icon: '🏸' },
-    { label: 'New Users',    value: '23',       sub: 'This week',       icon: '👤' },
+    { label: 'Total Sales',  value: '₱0',  sub: 'From all orders' },
+    { label: 'Orders',       value: '0',   sub: 'Total orders placed' },
+    { label: 'Products',     value: '0',   sub: 'In catalog' },
+    { label: 'New Users',    value: '23',  sub: 'This week' },
   ];
 
   async ngOnInit(): Promise<void> {
     await this.productService.loadAll();
     this.stats[2].value = this.productService.products().length.toString();
-    this.productService.subscribeToQuantityChanges(); // ← added
+    this.productService.subscribeToQuantityChanges();
+    this.updateStats();
+  }
+
+  updateStats(): void {
+    const orders = this.orderService.orders();
+    const totalSales = orders.reduce((sum, o) => sum + o.total, 0);
+    this.stats[0].value = '₱' + totalSales.toLocaleString('en-PH');
+    this.stats[1].value = orders.length.toString();
   }
 
   ngOnDestroy(): void {
-    this.productService.unsubscribe(); // ← added
+    this.productService.unsubscribe();
+  }
+
+  updateStatus(order: Order, status: string): void {
+    this.orderService.updateStatus(order.id, status as any);
+  }
+
+  fmt(n: number): string {
+    return '₱' + n.toLocaleString('en-PH');
   }
 
   openAddModal(): void {
@@ -146,10 +156,6 @@ export class AdminDashboard implements OnInit, OnDestroy {
 
   setFilter(filter: 'all' | 'recent'): void {
     this.selectedFilter.set(filter);
-  }
-
-  updateStatus(order: any, status: string): void {
-    order.status = status;
   }
 
   async logout(): Promise<void> {

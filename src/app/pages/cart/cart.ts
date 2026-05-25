@@ -2,8 +2,9 @@ import { Component, inject, signal } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { CartService } from '../../services/cart';
+import { CartService, CartItem } from '../../services/cart';
 import { UserService } from '../../services/user';
+import { OrderService } from '../../services/order';
 
 @Component({
   selector: 'app-cart',
@@ -14,14 +15,38 @@ import { UserService } from '../../services/user';
 export class Cart {
   cartService = inject(CartService);
   userService = inject(UserService);
+  orderService = inject(OrderService);
   private router = inject(Router);
 
   checked = signal(false);
   paymentMethod = signal<'cash' | 'gcash'>('cash');
   gcashStep = signal<'none' | 'qr' | 'processing' | 'done'>('none');
+  checkedAmount = signal(0);
 
   itemErrors: Record<number, string> = {};
   orderError = '';
+
+  private snapshotItems: CartItem[] = [];
+
+  editingAddress = signal(false);
+newAddress = '';
+
+startEditAddress(): void {
+  this.newAddress = this.userService.user()?.address ?? '';
+  this.editingAddress.set(true);
+}
+
+saveAddress(): void {
+  const user = this.userService.user();
+  if (user) {
+    this.userService.user.set({ ...user, address: this.newAddress });
+  }
+  this.editingAddress.set(false);
+}
+
+cancelEditAddress(): void {
+  this.editingAddress.set(false);
+}
 
   dec(productId: number, currentQty: number): void {
     this.itemErrors[productId] = '';
@@ -51,6 +76,8 @@ export class Cart {
 
   async placeOrder(): Promise<void> {
     this.orderError = '';
+    this.checkedAmount.set(this.total);
+    this.snapshotItems = [...this.cartService['_items'].value];
 
     const result = await this.cartService.placeOrder();
 
@@ -62,6 +89,14 @@ export class Cart {
     if (this.paymentMethod() === 'gcash') {
       this.gcashStep.set('qr');
     } else {
+      this.orderService.saveOrder(
+        this.snapshotItems,
+        this.cartService.subtotal,
+        this.shipping,
+        this.total,
+        'cash'
+      );
+      this.cartService.clear();
       this.checked.set(true);
     }
   }
@@ -71,6 +106,13 @@ export class Cart {
     setTimeout(() => {
       this.gcashStep.set('done');
       setTimeout(() => {
+        this.orderService.saveOrder(
+          this.snapshotItems,
+          this.checkedAmount() - this.shipping,
+          this.shipping,
+          this.checkedAmount(),
+          'gcash'
+        );
         this.cartService.clear();
         this.gcashStep.set('none');
         this.checked.set(true);
@@ -101,4 +143,8 @@ export class Cart {
   onImgError(event: Event): void {
     (event.target as HTMLImageElement).style.display = 'none';
   }
+
+  viewOrders(): void {
+  this.router.navigate(['/profile']);
+}
 }

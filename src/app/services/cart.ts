@@ -93,10 +93,7 @@ export class CartService {
 
     const result = typeof data === 'string' ? JSON.parse(data) : data;
 
-    if (result.success) {
-      this.clear(); // Clear localStorage cart
-    }
-
+    // ← removed this.clear() here so GCash flow controls when to clear
     return result;
   }
 

@@ -11,6 +11,9 @@ import { ProductService } from '../../services/product';
 export class Shop implements OnInit, OnDestroy {
   private productService = inject(ProductService);
 
+  readonly PAGE_SIZE = 8;
+  currentPage = signal(1);
+
   shopSlides = [
     { img: 'images/ad1 - landscape.png', label: 'Alpine Collection' },
     { img: 'images/ad2 - landscape.png', label: 'Desert Elite Series' },
@@ -23,21 +26,16 @@ export class Shop implements OnInit, OnDestroy {
   goSlide(i: number): void { this.shopSlideIndex.set(i); }
 
   async ngOnInit(): Promise<void> {
-    // Start carousel
     this.slideTimer = setInterval(() => {
       this.shopSlideIndex.set((this.shopSlideIndex() + 1) % this.shopSlides.length);
     }, 4000);
-
-    // Fetch products from Supabase
     await this.productService.loadAll();
-
-    // ← Subscribe to live quantity updates
     this.productService.subscribeToQuantityChanges();
   }
 
   ngOnDestroy(): void {
     clearInterval(this.slideTimer);
-    this.productService.unsubscribe(); // ← Clean up realtime channel
+    this.productService.unsubscribe();
   }
 
   searchVal = signal('');
@@ -46,6 +44,7 @@ export class Shop implements OnInit, OnDestroy {
   flexVal   = signal('');
   sortVal   = signal('default');
 
+  // Reset to page 1 when filters change
   filteredProducts = computed(() => {
     const search = this.searchVal().toLowerCase().trim();
     const brand  = this.brandVal().toLowerCase();
@@ -67,6 +66,31 @@ export class Shop implements OnInit, OnDestroy {
     return result;
   });
 
-  get total(): number { return this.productService.products().length; }
-  get shown():  number { return this.filteredProducts().length; }
+  paginatedProducts = computed(() => {
+    const start = (this.currentPage() - 1) * this.PAGE_SIZE;
+    return this.filteredProducts().slice(start, start + this.PAGE_SIZE);
+  });
+
+  totalPages = computed(() => {
+    return Math.ceil(this.filteredProducts().length / this.PAGE_SIZE);
+  });
+
+  pageNumbers = computed(() => {
+    return Array.from({ length: this.totalPages() }, (_, i) => i + 1);
+  });
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages()) return;
+    this.currentPage.set(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  onFilterChange(): void {
+    this.currentPage.set(1);
+  }
+
+  get total(): number { return this.filteredProducts().length; }
+  get shown():  number { return this.paginatedProducts().length; }
+  get startItem(): number { return (this.currentPage() - 1) * this.PAGE_SIZE + 1; }
+  get endItem(): number { return Math.min(this.currentPage() * this.PAGE_SIZE, this.filteredProducts().length); }
 }
