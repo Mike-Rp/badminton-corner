@@ -1,16 +1,19 @@
 export interface Product {
-  id: number;
-  brand: string;        // 'yonex' | 'victor' | 'lining' | 'apacs'
-  level: string;        // 'pro' | 'advanced' | 'intermediate'
-  flex: string;         // 'stiff' | 'extra-stiff'
+  id?: number;
+  brand: string;
+  level: string;
+  flex?: string;
   price: number;
-  name: string;         // lowercase for search/filter
-  displayBrand: string; // e.g. 'YONEX'
-  displayName: string;  // e.g. 'Astrox 100ZZ'
-  displayPrice: string; // e.g. '$299'
-  oldPrice: string;     // e.g. '$339' or ''
-  badge: string;        // e.g. 'Best Seller' or ''
-  desc: string;
-  specs: string[];      // e.g. ['83g', 'Stiff', 'Head-Heavy', 'Pro']
-  img?: string;         // optional: path to product image e.g. 'images/products/astrox100zz.png'
+  name: string;
+  displayBrand?: string;
+  displayName?: string;
+  displayPrice?: string;
+  oldPrice?: string;
+  badge?: string;
+  desc?: string;
+  description?: string;
+  specs?: string[];
+  img?: string;
+  image_url?: string;
+  quantity?: number;
 }

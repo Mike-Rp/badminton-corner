@@ -11,25 +11,30 @@ import { UserService } from '../../services/user';
 })
 export class AdminLogin {
   private router = inject(Router);
-  private userService = inject(UserService);
+  userService = inject(UserService);
 
   email = '';
   password = '';
-  error = false;
+  isLoading = false;
 
-  onSubmit(): void {
-    // Mock admin check — backend will handle real auth
-    if (this.email && this.password) {
-      this.userService.login({
-        firstName: 'Admin',
-        lastName: '',
-        email: this.email,
-        address: '',
-        role: 'admin',
-      });
+  async onSubmit(): Promise<void> {
+    if (!this.email || !this.password) {
+      this.userService.errorMessage.set('Please fill in all fields.');
+      return;
+    }
+
+    this.isLoading = true;
+    const success = await this.userService.login(this.email, this.password);
+    this.isLoading = false;
+
+    if (success) {
+      // Block non-admins from accessing admin page
+      if (this.userService.user()?.role !== 'admin') {
+        this.userService.errorMessage.set('Access denied. Admins only.');
+        await this.userService.logout();
+        return;
+      }
       this.router.navigate(['/admin/dashboard']);
-    } else {
-      this.error = true;
     }
   }
 }

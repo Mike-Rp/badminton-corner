@@ -179,3 +179,12 @@
 .adl-back a:hover {
   color: rgba(255,255,255,0.7);
 }
+.adl-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.gold {
+  color: #d4a843;
+}

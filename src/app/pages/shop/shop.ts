@@ -11,7 +11,6 @@ import { ProductService } from '../../services/product';
 export class Shop implements OnInit, OnDestroy {
   private productService = inject(ProductService);
 
-  // Shop carousel (landscape ads)
   shopSlides = [
     { img: 'images/ad1 - landscape.png', label: 'Alpine Collection' },
     { img: 'images/ad2 - landscape.png', label: 'Desert Elite Series' },
@@ -23,16 +22,18 @@ export class Shop implements OnInit, OnDestroy {
 
   goSlide(i: number): void { this.shopSlideIndex.set(i); }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    // Start carousel
     this.slideTimer = setInterval(() => {
       this.shopSlideIndex.set((this.shopSlideIndex() + 1) % this.shopSlides.length);
     }, 4000);
+
+    // Fetch products from Supabase
+    await this.productService.loadAll();
   }
 
   ngOnDestroy(): void { clearInterval(this.slideTimer); }
 
-  // Filters
-  allProducts = this.productService.getAll();
   searchVal = signal('');
   brandVal  = signal('');
   levelVal  = signal('');
@@ -41,25 +42,25 @@ export class Shop implements OnInit, OnDestroy {
 
   filteredProducts = computed(() => {
     const search = this.searchVal().toLowerCase().trim();
-    const brand  = this.brandVal();
+    const brand  = this.brandVal().toLowerCase();
     const level  = this.levelVal();
     const flex   = this.flexVal();
     const sort   = this.sortVal();
 
-    let result = this.allProducts.filter(p => {
-      return (!search || p.name.includes(search) || p.brand.includes(search))
-          && (!brand  || p.brand === brand)
+    let result = this.productService.products().filter(p => {
+      return (!search || p.name?.toLowerCase().includes(search) || p.brand?.toLowerCase().includes(search))
+          && (!brand  || p.brand?.toLowerCase() === brand)
           && (!level  || p.level === level)
           && (!flex   || p.flex  === flex);
     });
 
     if (sort === 'price-asc')  result = [...result].sort((a, b) => a.price - b.price);
     if (sort === 'price-desc') result = [...result].sort((a, b) => b.price - a.price);
-    if (sort === 'name-asc')   result = [...result].sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === 'name-asc')   result = [...result].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
 
     return result;
   });
 
-  get total(): number { return this.allProducts.length; }
+  get total(): number { return this.productService.products().length; }
   get shown():  number { return this.filteredProducts().length; }
 }

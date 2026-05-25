@@ -4,6 +4,7 @@
 
     <!-- Header -->
     <div class="profile-header">
+      <button class="profile-back-btn" (click)="goBack()">← Back</button>
       <div class="profile-avatar">{{ userService.user()?.firstName?.charAt(0)?.toUpperCase() }}</div>
       <div>
         <h1 class="profile-name">{{ userService.user()?.firstName }} {{ userService.user()?.lastName }}</h1>

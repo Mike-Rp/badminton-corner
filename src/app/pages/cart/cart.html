@@ -77,9 +77,9 @@
 
               <!-- Qty controls -->
               <div class="cart-qty-wrap">
-                <button class="cart-qty-btn" (click)="dec(item.product.id, item.qty)">−</button>
+                <button class="cart-qty-btn" (click)="dec(item.product.id!, item.qty)">−</button>
                 <span class="cart-qty-num">{{ item.qty }}</span>
-                <button class="cart-qty-btn" (click)="inc(item.product.id, item.qty)">+</button>
+                <button class="cart-qty-btn" (click)="inc(item.product.id!, item.qty)">+</button>
               </div>
 
               <!-- Price -->
@@ -91,7 +91,7 @@
               </div>
 
               <!-- Remove -->
-              <button class="cart-remove-btn" (click)="remove(item.product.id)" title="Remove">
+              <button class="cart-remove-btn" (click)="remove(item.product.id!)" title="Remove">
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/>
                 </svg>

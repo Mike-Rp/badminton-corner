@@ -15,7 +15,6 @@ export class Profile {
 
   editing = signal(false);
 
-  // Editable copies
   editFirst = '';
   editLast = '';
   editEmail = '';
@@ -31,7 +30,7 @@ export class Profile {
   }
 
   saveEdit(): void {
-    this.userService.login({
+    this.userService.user.set({
       firstName: this.editFirst,
       lastName:  this.editLast,
       email:     this.editEmail,
@@ -41,15 +40,23 @@ export class Profile {
     this.editing.set(false);
   }
 
-  logout(): void {
-    this.userService.logout();
+  goBack(): void {
+    const role = this.userService.user()?.role;
+    if (role === 'admin') {
+      this.router.navigate(['/admin']);
+    } else {
+      this.router.navigate(['/']);
+    }
+  }
+
+  async logout(): Promise<void> {
+    await this.userService.logout();
     this.router.navigate(['/']);
   }
 
-  // Mock order history
   orders = [
     { id: '#BC-00124', date: 'Apr 20, 2025', product: 'Yonex Astrox 100ZZ', status: 'Delivered', total: '$299' },
-    { id: '#BC-00098', date: 'Mar 15, 2025', product: 'Victor Thruster F Claw', status: 'Shipped',   total: '$249' },
-    { id: '#BC-00071', date: 'Feb 02, 2025', product: 'Li-Ning N90 Gen IV',    status: 'Delivered', total: '$219' },
+    { id: '#BC-00098', date: 'Mar 15, 2025', product: 'Victor Thruster F Claw', status: 'Shipped', total: '$249' },
+    { id: '#BC-00071', date: 'Feb 02, 2025', product: 'Li-Ning N90 Gen IV', status: 'Delivered', total: '$219' },
   ];
 }

@@ -27,29 +27,54 @@ export class AuthModal {
   confirmPassword = '';
   address = '';
   showPassword = false;
+  isLoading = false;
 
-  onLogin(): void {
-    this.userService.login({
-      firstName: this.loginEmail.split('@')[0],
-      lastName: '',
-      email: this.loginEmail,
-      address: '',
-      role: 'customer',
-    });
-    this.auth.close();
-    this.router.navigate(['/shop']);
+  async onLogin(): Promise<void> {
+    if (!this.loginEmail || !this.loginPassword) {
+      this.userService.errorMessage.set('Please fill in all fields.');
+      return;
+    }
+
+    this.isLoading = true;
+    const success = await this.userService.login(this.loginEmail, this.loginPassword);
+    this.isLoading = false;
+
+    if (success) {
+      this.auth.close();
+      this.router.navigate(['/shop']);
+    }
   }
 
-  onSignup(): void {
-    this.userService.login({
-      firstName: this.firstName,
-      lastName: this.lastName,
-      email: this.email,
-      address: this.address,
-      role: 'customer',
-    });
-    this.auth.close();
-    this.router.navigate(['/shop']);
+  async onSignup(): Promise<void> {
+    if (!this.firstName || !this.lastName || !this.email || !this.password || !this.address) {
+      this.userService.errorMessage.set('Please fill in all fields.');
+      return;
+    }
+
+    if (this.password !== this.confirmPassword) {
+      this.userService.errorMessage.set('Passwords do not match.');
+      return;
+    }
+
+    if (this.password.length < 6) {
+      this.userService.errorMessage.set('Password must be at least 6 characters.');
+      return;
+    }
+
+    this.isLoading = true;
+    const success = await this.userService.signup(
+      this.firstName,
+      this.lastName,
+      this.email,
+      this.password,
+      this.address
+    );
+    this.isLoading = false;
+
+    if (success) {
+      this.auth.close();
+      this.router.navigate(['/shop']);
+    }
   }
 
   onBackdropClick(e: MouseEvent): void {

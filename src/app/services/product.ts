@@ -1,201 +1,166 @@
-import { Injectable } from '@angular/core';
-import { Product } from '../models/product.model';
+import { Injectable, signal } from '@angular/core';
+import { supabaseClient } from '../../supabaseClient';
+
+export interface Product {
+  id?: number;
+  brand: string;
+  name: string;
+  price: number;
+  level: string;
+  description: string;
+  quantity: number;
+  image_url?: string;
+
+  // Fields used by shop and product-card
+  flex?: string;
+  oldPrice?: string;
+  badge?: string;
+  desc?: string;
+  specs?: string[];
+
+  // Display helpers
+  displayBrand?: string;
+  displayName?: string;
+  displayPrice?: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
+  products = signal<Product[]>([]);
+  isLoading = signal(false);
+  errorMessage = signal<string | null>(null);
+
+  async loadAll(): Promise<void> {
+    this.isLoading.set(true);
+    const { data, error } = await supabaseClient
+      .from('products')
+      .select('*')
+      .order('id', { ascending: true });
+
+    if (error) {
+      this.errorMessage.set(error.message);
+    } else {
+      this.products.set((data ?? []).map(p => this.format(p)));
+    }
+    this.isLoading.set(false);
+  }
+
+  async add(product: Omit<Product, 'id'>, imageFile?: File): Promise<boolean> {
+    this.errorMessage.set(null);
+    let image_url = '';
+
+    if (imageFile) {
+      const fileName = `${Date.now()}_${imageFile.name}`;
+      const { error: uploadError } = await supabaseClient.storage
+        .from('products')
+        .upload(fileName, imageFile);
+
+      if (uploadError) {
+        this.errorMessage.set(uploadError.message);
+        return false;
+      }
+
+      const { data: urlData } = supabaseClient.storage
+        .from('products')
+        .getPublicUrl(fileName);
+
+      image_url = urlData.publicUrl;
+    }
+
+    const { error } = await supabaseClient
+      .from('products')
+      .insert({
+        brand: product.brand,
+        racket: product.name,
+        price: product.price,
+        level: product.level,
+        description: product.description,
+        quantity: product.quantity,
+        image_url,
+      });
+
+    if (error) {
+      this.errorMessage.set(error.message);
+      return false;
+    }
+
+    await this.loadAll();
+    return true;
+  }
+
+  async update(id: number, product: Partial<Product>, imageFile?: File): Promise<boolean> {
+    this.errorMessage.set(null);
+    let image_url = product.image_url;
+
+    if (imageFile) {
+      const fileName = `${Date.now()}_${imageFile.name}`;
+      const { error: uploadError } = await supabaseClient.storage
+        .from('products')
+        .upload(fileName, imageFile);
+
+      if (uploadError) {
+        this.errorMessage.set(uploadError.message);
+        return false;
+      }
+
+      const { data: urlData } = supabaseClient.storage
+        .from('products')
+        .getPublicUrl(fileName);
+
+      image_url = urlData.publicUrl;
+    }
+
+    const { error } = await supabaseClient
+      .from('products')
+      .update({
+        brand: product.brand,
+        racket: product.name,
+        price: product.price,
+        level: product.level,
+        description: product.description,
+        quantity: product.quantity,
+        image_url,
+      })
+      .eq('id', id);
+
+    if (error) {
+      this.errorMessage.set(error.message);
+      return false;
+    }
+
+    await this.loadAll();
+    return true;
+  }
+
+  async delete(id: number): Promise<boolean> {
+    this.errorMessage.set(null);
+    const { error } = await supabaseClient
+      .from('products')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      this.errorMessage.set(error.message);
+      return false;
+    }
+
+    await this.loadAll();
+    return true;
+  }
+
+  private format(p: any): Product {
+  return {
+    ...p,
+    name: p.racket,
+    displayBrand: p.brand?.toUpperCase(),
+    displayName: p.racket,
+    displayPrice: `₱${p.price?.toLocaleString()}`,
+    desc: p.description,  // ← add this line
+  };
+}
+
+  // Keep old method for backward compatibility
   getAll(): Product[] {
-    return [
-      { id: 1, brand: 'yonex', level: 'pro', flex: 'stiff', price: 18500, name: 'astrox 100zz',
-        displayBrand: 'YONEX', displayName: 'Astrox 100ZZ', displayPrice: '₱18,500', oldPrice: '₱20,000',
-        badge: 'Best Seller',
-        desc: 'The ultimate power racket built for aggressive smashers. Carbon Nanotube frame delivers crushing smashes with exceptional control.',
-        specs: ['83g', 'Stiff', 'Head-Heavy', 'Pro'], img: 'image 74.png' },
-      { id: 2, brand: 'victor', level: 'pro', flex: 'extra-stiff', price: 13500, name: 'thruster f claw',
-        displayBrand: 'VICTOR', displayName: 'Thruster F Claw', displayPrice: '₱13,500', oldPrice: '',
-        badge: 'New Arrival',
-        desc: 'Engineered for precision doubles play. The aerodynamic frame cuts through air resistance for rapid swing speeds.',
-        specs: ['85g', 'Extra Stiff', 'Even', 'Pro'], img: 'image 109.png' },
-      { id: 3, brand: 'li-ning', level: 'pro', flex: 'stiff', price: 12000, name: 'n90 generation iv',
-        displayBrand: 'LI-NING', displayName: 'N90 Generation IV', displayPrice: '₱12,000', oldPrice: '₱14,500',
-        badge: '',
-        desc: 'Designed with world champions, the N90 Gen IV delivers an explosive blend of speed and power.',
-        specs: ['84g', 'Stiff', 'Even', 'Pro'], img: 'image 127.png' },
-      { id: 4, brand: 'yonex', level: 'pro', flex: 'stiff', price: 17800, name: 'nanoflare 1000z',
-        displayBrand: 'YONEX', displayName: 'Nanoflare 1000Z', displayPrice: '₱17,800', oldPrice: '',
-        badge: 'Top Rated',
-        desc: "Yonex's ultimate speed racket. The ultra-thin frame and Sonic Flare System create whip-like flex for lightning-fast swings.",
-        specs: ['79g', 'Extra Stiff', 'Head-Light', 'Pro'], img: 'image 97.png' },
-      { id: 5, brand: 'victor', level: 'advanced', flex: 'extra-stiff', price: 11200, name: 'auraspeed 90k',
-        displayBrand: 'VICTOR', displayName: 'Auraspeed 90K', displayPrice: '₱11,200', oldPrice: '',
-        badge: '',
-        desc: 'Built for speed-first players. Lightning-quick racket handling with enough power for aggressive competitive play.',
-        specs: ['82g', 'Extra Stiff', 'Head-Light', 'Advanced'], img: 'image 94.png' },
-      { id: 6, brand: 'apacs', level: 'intermediate', flex: 'stiff', price: 4800, name: 'lethal 9',
-        displayBrand: 'APACS', displayName: 'Lethal 9', displayPrice: '₱4,800', oldPrice: '₱5,500',
-        badge: '',
-        desc: 'Lightweight and maneuverable, the Lethal 9 provides excellent control and power for intermediate players advancing their skills.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 56.png' },
-      { id: 7, brand: 'yonex', level: 'intermediate', flex: 'stiff', price: 8500, name: 'nanoflare 001 feel',
-        displayBrand: 'YONEX', displayName: 'Nanoflare 001 Feel', displayPrice: '₱8,500', oldPrice: '',
-        badge: '',
-        desc: 'The Nanoflare 001 Feel delivers exceptional speed and precision, perfect for intermediate players refining their technique.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 121.png' },
-      { id: 8, brand: 'yonex', level: 'intermediate', flex: 'stiff', price: 6200, name: 'muscle power 1',
-        displayBrand: 'YONEX', displayName: 'MUSCLE POWER 1', displayPrice: '₱6,200', oldPrice: '',
-        badge: '',
-        desc: 'Muscle Power 1 enhances your swing strength with superior power and control for competitive intermediate play.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 115.png' },
-      { id: 9, brand: 'Mizuno', level: 'intermediate', flex: 'stiff', price: 7400, name: 'bf carbo pro',
-        displayBrand: 'MIZUNO', displayName: 'Bf Carbo Pro', displayPrice: '₱7,400', oldPrice: '',
-        badge: '',
-        desc: 'The Bf Carbo Pro offers a lightweight frame with excellent maneuverability for intermediate players.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 53-1.png' },
-      { id: 10, brand: 'Yonex', level: 'intermediate', flex: 'stiff', price: 7900, name: 'isometric TR0',
-        displayBrand: 'YONEX', displayName: 'Isometric TR0', displayPrice: '₱7,900', oldPrice: '',
-        badge: '',
-        desc: 'Isometric TR0 provides a larger sweet spot and balanced performance for intermediate badminton enthusiasts.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 93.png' },
-      { id: 11, brand: 'yonex', level: 'intermediate', flex: 'stiff', price: 14500, name: 'yonex astrox 88D pro',
-        displayBrand: 'YONEX', displayName: 'Yonex Astrox 88D Pro', displayPrice: '₱14,500', oldPrice: '',
-        badge: '',
-        desc: 'Astrox 88D Pro combines power and durability, ideal for intermediate players pushing their limits.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 69-3.png' },
-      { id: 12, brand: 'Qiangli', level: 'intermediate', flex: 'stiff', price: 4200, name: 'A312 junior aluminum',
-        displayBrand: 'QIANGLI', displayName: 'A312 Junior aluminum', displayPrice: '₱4,200', oldPrice: '',
-        badge: '',
-        desc: 'A312 Junior aluminum is a sturdy, affordable option for young intermediate players learning the game.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 115-1.png' },
-      { id: 13, brand: 'Victor', level: 'intermediate', flex: 'stiff', price: 9800, name: 'thruster F ultra (moonless night)',
-        displayBrand: 'VICTOR', displayName: 'Thruster F Ultra (Moonless Night)', displayPrice: '₱9,800', oldPrice: '',
-        badge: '',
-        desc: 'Thruster F Ultra in Moonless Night edition offers sleek design with high-speed performance for intermediates.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 112.png' },
-      { id: 14, brand: 'Victor', level: 'intermediate', flex: 'stiff', price: 16500, name: 'Thruster Ryuga',
-        displayBrand: 'VICTOR', displayName: 'Thruster Ryuga', displayPrice: '₱16,500', oldPrice: '',
-        badge: '',
-        desc: 'Thruster Ryuga delivers explosive power and agility, perfect for intermediate players in doubles.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 69.png' },
-      { id: 15, brand: 'Qiangli', level: 'intermediate', flex: 'stiff', price: 4500, name: '2007 Badminton Racket',
-        displayBrand: 'QIANGLI', displayName: '2007 Badminton Racket', displayPrice: '₱4,500', oldPrice: '',
-        badge: '',
-        desc: 'The 2007 Badminton Racket from Qiangli offers reliable performance for intermediate recreational players.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 118-1.png' },
-      { id: 16, brand: 'Yonex', level: 'intermediate', flex: 'stiff', price: 19200, name: 'astrox 100 tour kurenaI',
-        displayBrand: 'YONEX', displayName: 'Astrox 100 Tour Kurenai', displayPrice: '₱19,200', oldPrice: '',
-        badge: '',
-        desc: 'Astrox 100 Tour Kurenai features a striking red design with powerful smashes for intermediate competitors.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 124.png' },
-      { id: 17, brand: 'Victor', level: 'intermediate', flex: 'stiff', price: 10500, name: 'auraspeed 9F',
-        displayBrand: 'VICTOR', displayName: 'Auraspeed 9F', displayPrice: '₱10,500', oldPrice: '',
-        badge: '',
-        desc: 'Auraspeed 9F prioritizes speed and quick reactions, great for fast-paced intermediate games.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 118.png' },
-      { id: 18, brand: 'Victor', level: 'intermediate', flex: 'stiff', price: 8300, name: 'driveX LF60',
-        displayBrand: 'VICTOR', displayName: 'DriveX LF60', displayPrice: '₱8,300', oldPrice: '',
-        badge: '',
-        desc: 'DriveX LF60 offers lightweight handling with strong drives, ideal for intermediate offensive play.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 28.png' },
-      { id: 19, brand: 'Victor', level: 'intermediate', flex: 'stiff', price: 5900, name: 'driveX LF60',
-        displayBrand: 'VICTOR', displayName: 'DriveX LF60', displayPrice: '₱5,900', oldPrice: '',
-        badge: '',
-        desc: 'DriveX LF60 provides excellent balance between power and control for intermediate players mastering their shots.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 32.png' },
-      { id: 20, brand: 'metallic m', level: 'intermediate', flex: 'stiff', price: 6800, name: 'thruster K MJOLNIR Limited Edition',
-        displayBrand: 'METALLIC M', displayName: 'Thruster K MJOLNIR Limited Edition', displayPrice: '₱6,800', oldPrice: '',
-        badge: '',
-        desc: 'Thruster K MJOLNIR Limited Edition combines raw power with striking aesthetics inspired by mythological strength.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 92-1.png' },
-      { id: 21, brand: 'victor', level: 'intermediate', flex: 'stiff', price: 9200, name: 'lightfighter Ultra',
-        displayBrand: 'VICTOR', displayName: 'Lightfighter Ultra', displayPrice: '₱9,200', oldPrice: '',
-        badge: '',
-        desc: 'Lightfighter Ultra maximizes mobility with its ultra-light construction, ideal for rapid court movements and quick reactions.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 92.png' },
-      { id: 21, brand: 'victor', level: 'intermediate', flex: 'stiff', price: 11800, name: 'brave Sword LTD Pro',
-        displayBrand: 'VICTOR', displayName: 'Brave Sword LTD Pro', displayPrice: '₱11,800', oldPrice: '',
-        badge: '',
-        desc: 'Brave Sword LTD Pro is a limited edition that combines warrior-like precision with exceptional durability for competitive play.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 69-1.png' },
-      { id: 22, brand: 'yonex', level: 'intermediate', flex: 'stiff', price: 7100, name: 'astrox 01 Ability Strung',
-        displayBrand: 'YONEX', displayName: 'Astrox 01 Ability Strung', displayPrice: '₱7,100', oldPrice: '',
-        badge: '',
-        desc: 'Astrox 01 Ability Strung comes pre-strung with Yonex precision, ready to play and perfect for intermediate players.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 121-1.png' },
-      { id: 23, brand: 'li-ning', level: 'intermediate', flex: 'stiff', price: 5400, name: 'super Series SS 900',
-        displayBrand: 'LI-NING', displayName: 'Super Series SS 900', displayPrice: '₱5,400', oldPrice: '',
-        badge: '',
-        desc: 'Super Series SS 900 represents Li-Ning\'s superior engineering with enhanced spin and control for intermediate advancement.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 130.png' },
-      { id: 24, brand: 'li-ning', level: 'intermediate', flex: 'stiff', price: 7600, name: 'turbo X 80 III',
-        displayBrand: 'LI-NING', displayName: 'Turbo X 80 III', displayPrice: '₱7,600', oldPrice: '',
-        badge: '',
-        desc: 'Turbo X 80 III turbocharged with the latest frame technology, delivering faster swings and explosive shots for intermediates.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 122-1.png' },
-      { id: 25, brand: 'victor', level: 'intermediate', flex: 'stiff', price: 10200, name: 'thruster K R (TK-R)',
-        displayBrand: 'VICTOR', displayName: 'Thruster K R (TK-R)', displayPrice: '₱10,200', oldPrice: '',
-        badge: '',
-        desc: 'Thruster K R (TK-R) thrusts your game forward with Victor\'s reactive frame technology for intermediate power seekers.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 109.png' },
-      { id: 26, brand: 'forza', level: 'intermediate', flex: 'stiff', price: 8900, name: 'pRECISION TI-X3',
-        displayBrand: 'FORZA', displayName: 'PRECISION TI-X3', displayPrice: '₱8,900', oldPrice: '',
-        badge: '',
-        desc: 'PRECISION TI-X3 blends titanium reinforcement with a responsive feel for tight shot placement and consistent intermediate performance.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 69-2.png' },
-      { id: 27, brand: 'forza', level: 'intermediate', flex: 'stiff', price: 9500, name: 'aero power 472',
-        displayBrand: 'FORZA', displayName: 'Aero Power 472', displayPrice: '₱9,500', oldPrice: '',
-        badge: '',
-        desc: 'Aero Power 472 uses airflow-optimized frame shaping to create fast, penetrating drives and quick recovery.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 55.png' },
-      { id: 28, brand: 'forza', level: 'intermediate', flex: 'stiff', price: 8600, name: 'aero power 876',
-        displayBrand: 'FORZA', displayName: 'Aero Power 876', displayPrice: '₱8,600', oldPrice: '',
-        badge: '',
-        desc: 'Aero Power 876 offers enhanced aerodynamics and power for intermediate players in motion.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 57.png' },
-      { id: 28, brand: 'forza', level: 'intermediate', flex: 'stiff', price: 4100, name: 'k-Power 36 M',
-        displayBrand: 'FORZA', displayName: 'K-Power 36 M', displayPrice: '₱4,100', oldPrice: '',
-        badge: '',
-        desc: 'K-Power 36 M delivers kinetic acceleration and crisp control for players demanding sharp, attacking play.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 103.png' },
-      { id: 29, brand: 'apacs', level: 'intermediate', flex: 'stiff', price: 6500, name: 'lethal 110',
-        displayBrand: 'APACS', displayName: 'Lethal 110', displayPrice: '₱6,500', oldPrice: '',
-        badge: '',
-        desc: 'Lethal 110 combines APACS signature stiffness with enhanced stability, making it a precise power tool for advancing intermediates.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 48.png' },
-      { id: 30, brand: 'apacs', level: 'intermediate', flex: 'stiff', price: 7800, name: 'Ferocious-22',
-        displayBrand: 'APACS', displayName: 'Ferocious-22', displayPrice: '₱7,800', oldPrice: '',
-        badge: '',
-        desc: 'Ferocious-22 brings aggressive frame dynamics and explosive hitting power to players aiming to dominate every rally.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 122.png' },
-      { id: 31, brand: 'apacs', level: 'intermediate', flex: 'stiff', price: 5200, name: 'Lethal 70',
-        displayBrand: 'APACS', displayName: 'Lethal 70', displayPrice: '₱5,200', oldPrice: '',
-        badge: '',
-        desc: 'Lethal 70 balances agility and strength for intermediates seeking a smooth, controlled attack racket.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 53.png' },
-      { id: 32, brand: 'apacs', level: 'intermediate', flex: 'stiff', price: 6900, name: 'Slayer 88 III',
-        displayBrand: 'APACS', displayName: 'Slayer 88 III', displayPrice: '₱6,900', oldPrice: '',
-        badge: '',
-        desc: 'Slayer 88 III is engineered for fierce smashes and sharp maneuverability, ideal for aggressive intermediate players.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 86.png' },
-      { id: 33, brand: 'victor', level: 'intermediate', flex: 'stiff', price: 12400, name: 'aURASPEED LJH E',
-        displayBrand: 'VICTOR', displayName: 'AURASPEED LJH E', displayPrice: '₱12,400', oldPrice: '',
-        badge: '',
-        desc: 'AURASPEED LJH E provides rapid acceleration and responsive handling with Victor\'s signature speed-focused design.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 94.png' },
-      { id: 34, brand: 'victor', level: 'intermediate', flex: 'stiff', price: 9700, name: 'vICTOR x ZSW Collection Rackets DriveX 12 ZSW J',
-        displayBrand: 'VICTOR', displayName: 'VICTOR x ZSW Collection Rackets DriveX 12 ZSW J', displayPrice: '₱9,700', oldPrice: '',
-        badge: '',
-        desc: 'VICTOR x ZSW Collection DriveX 12 ZSW J fuses collaborative styling with DriveX power for high-energy intermediate performance.',
-        specs: ['88g', 'Stiff', 'Even', 'Intermediate'], img: 'image 28.png' },
-        
-
-
-
-
-
-        
-        
-        
-        
-        
-    ];
+    return this.products();
   }
 }

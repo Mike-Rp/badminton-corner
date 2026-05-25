@@ -15,7 +15,6 @@
           <div class="am-label">Welcome Back</div>
           <h2 class="am-title">Sign In to Your <span class="gold">Account</span></h2>
         </div>
-
         <form class="am-form" (ngSubmit)="onLogin()">
           <div class="am-field">
             <label class="am-field-label">Email Address</label>
@@ -34,7 +33,12 @@
             </div>
           </div>
           <div class="am-forgot"><a href="#">Forgot password?</a></div>
-          <button type="submit" class="am-btn">Sign In →</button>
+          @if (userService.errorMessage()) {
+            <div class="am-error">{{ userService.errorMessage() }}</div>
+          }
+           <button type="submit" class="am-btn" [disabled]="isLoading">
+            {{ isLoading ? 'Please wait...' : 'Sign In →' }}
+          </button>
         </form>
 
         <p class="am-switch">
@@ -95,8 +99,12 @@
               placeholder="Repeat your password"
               [(ngModel)]="confirmPassword" name="confirmPassword" required />
           </div>
-
-          <button type="submit" class="am-btn">Create Account →</button>
+           @if (userService.errorMessage()) {
+            <div class="am-error">{{ userService.errorMessage() }}</div>
+          }
+          <button type="submit" class="am-btn" [disabled]="isLoading">
+            {{ isLoading ? 'Please wait...' : 'Create Account →' }}
+          </button>
         </form>
 
         <p class="am-switch">

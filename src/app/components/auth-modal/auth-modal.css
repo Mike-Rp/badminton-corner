@@ -204,3 +204,10 @@
   .am-title { font-size: 20px; }
   .am-row { grid-template-columns: 1fr; }
 }
+
+.am-error {
+  color: #ff4d4d;
+  font-size: 0.85rem;
+  text-align: center;
+  margin-bottom: 8px;
+}

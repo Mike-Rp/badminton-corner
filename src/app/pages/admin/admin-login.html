@@ -2,11 +2,8 @@
 
   <div class="adl-card">
 
-    <!-- Red top accent handled by CSS ::before -->
-
     <div class="adl-portal-badge">ADMIN PORTAL</div>
 
-    <!-- Logo -->
     <div class="adl-logo">
       <img src="images/LOGOBADMINTONCORNER.png" alt="Badminton Corner" />
     </div>
@@ -20,8 +17,9 @@
 
     <form class="adl-form" (ngSubmit)="onSubmit()">
 
-      @if (error) {
-        <div class="adl-error">Invalid credentials. Please try again.</div>
+      <!-- ✅ REPLACED old error with new errorMessage signal -->
+      @if (userService.errorMessage()) {
+        <div class="adl-error">{{ userService.errorMessage() }}</div>
       }
 
       <div class="adl-field">
@@ -38,7 +36,10 @@
           [(ngModel)]="password" name="password" required />
       </div>
 
-      <button type="submit" class="adl-btn">Access Dashboard →</button>
+      <!-- ✅ REPLACED old button with loading state -->
+      <button type="submit" class="adl-btn" [disabled]="isLoading">
+        {{ isLoading ? 'Please wait...' : 'Access Dashboard →' }}
+      </button>
 
     </form>
 

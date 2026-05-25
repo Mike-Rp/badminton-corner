@@ -2,27 +2,44 @@
 
   <!-- Sidebar -->
   <aside class="admin-sidebar">
-    <div class="admin-sidebar-logo">
-      <img src="images/LOGOBADMINTONCORNER.png" alt="BC" />
+    <div class="admin-sidebar-header">
+      <div class="admin-sidebar-logo">
+        <img src="images/LOGOBADMINTONCORNER.png" alt="BC" />
+      </div>
+      <div class="admin-sidebar-label">Admin Panel</div>
     </div>
-    <div class="admin-sidebar-label">Admin Panel</div>
 
     <nav class="admin-nav">
-      <button class="admin-nav-item" [class.active]="activeTab() === 'products'"
-        (click)="activeTab.set('products')">
-        🏸 Products
+      <button class="admin-nav-item" [class.active]="activeTab() === 'products'" (click)="activeTab.set('products')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12 2L3 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+          <path d="M12 12l4-2 0 4 -4 2 -4 -2 0 -4 4 2z"/>
+        </svg>
+        Products
       </button>
-      <button class="admin-nav-item" [class.active]="activeTab() === 'orders'"
-        (click)="activeTab.set('orders')">
-        📦 Orders
+      <button class="admin-nav-item" [class.active]="activeTab() === 'orders'" (click)="activeTab.set('orders')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/>
+          <path d="M9 7h6M9 11h6M9 15h4"/>
+        </svg>
+        Orders
       </button>
-      <button class="admin-nav-item" [class.active]="activeTab() === 'analytics'"
-        (click)="activeTab.set('analytics')">
-        📊 Analytics
+      <button class="admin-nav-item" [class.active]="activeTab() === 'analytics'" (click)="activeTab.set('analytics')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 3v18h18"/>
+          <path d="M18 17V9M13 17v-3M8 17v-7"/>
+        </svg>
+        Analytics
       </button>
     </nav>
 
-    <button class="admin-logout" (click)="logout()">← Sign Out</button>
+    <!-- Sign Out pinned to bottom -->
+    <button class="admin-logout" (click)="logout()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+      </svg>
+      Sign Out
+    </button>
   </aside>
 
   <!-- Main content -->
@@ -32,86 +49,152 @@
     @if (activeTab() === 'products') {
       <div class="admin-section-header">
         <h1 class="admin-title">Product Catalog</h1>
-        <button class="admin-add-btn">+ Add Product</button>
+        <button class="admin-add-btn" (click)="openAddModal()">+ Add Product</button>
       </div>
+
+      <div class="admin-search-section">
+        <div class="admin-search-box">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input
+            type="text"
+            class="admin-search-input"
+            placeholder="Search by product name or brand..."
+            [value]="searchQuery()"
+            (input)="searchQuery.set($any($event.target).value)"
+          />
+        </div>
+        <div class="admin-filter-tabs">
+          <button class="admin-filter-tab" [class.active]="selectedFilter() === 'all'" (click)="setFilter('all')">
+            All Products
+          </button>
+          <button class="admin-filter-tab" [class.active]="selectedFilter() === 'recent'" (click)="setFilter('recent')">
+            Recent
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-results-info">
+        Showing {{ filteredProducts().length }} of {{ productService.products().length }} products
+      </div>
+
+      @if (productService.isLoading()) {
+        <div class="admin-loading">Loading products...</div>
+      }
+
+      @if (productService.errorMessage()) {
+        <div class="admin-error-msg">{{ productService.errorMessage() }}</div>
+      }
 
       <div class="admin-table">
         <div class="admin-table-head">
           <span>ID</span>
+          <span>Image</span>
           <span>Brand</span>
           <span>Name</span>
           <span>Price</span>
+          <span>Qty</span>
           <span>Level</span>
           <span>Actions</span>
         </div>
-        @for (p of products; track p.id) {
+        @for (p of filteredProducts(); track p.id) {
           <div class="admin-table-row">
             <span class="admin-id">#{{ p.id }}</span>
+            <span>
+              @if (p.image_url) {
+                <img [src]="p.image_url" class="admin-product-img" alt="{{ p.name }}" />
+              } @else {
+                <div class="admin-no-img">No img</div>
+              }
+            </span>
             <span>{{ p.displayBrand }}</span>
             <span>{{ p.displayName }}</span>
             <span class="admin-price">{{ p.displayPrice }}</span>
+            <span>{{ p.quantity }}</span>
             <span><span class="admin-badge-level">{{ p.level }}</span></span>
             <span class="admin-actions">
-              <button class="admin-edit-btn">Edit</button>
-              <button class="admin-delete-btn">Delete</button>
+              <button class="admin-edit-btn" (click)="openEditModal(p)">Edit</button>
+              <button class="admin-delete-btn" (click)="onDelete(p.id!)">Delete</button>
             </span>
           </div>
         }
       </div>
     }
 
-    <!-- ORDERS TAB -->
-    @if (activeTab() === 'orders') {
-      <div class="admin-section-header">
-        <h1 class="admin-title">Order Management</h1>
-      </div>
-
-      <div class="admin-table">
-        <div class="admin-table-head">
-          <span>Order ID</span>
-          <span>Customer</span>
-          <span>Product</span>
-          <span>Date</span>
-          <span>Total</span>
-          <span>Status</span>
-        </div>
-        @for (order of orders; track order.id) {
-          <div class="admin-table-row">
-            <span class="admin-id">{{ order.id }}</span>
-            <span>{{ order.customer }}</span>
-            <span>{{ order.product }}</span>
-            <span>{{ order.date }}</span>
-            <span class="admin-price">{{ order.total }}</span>
-            <span>
-              <select class="admin-status-select" [value]="order.status"
-                (change)="updateStatus(order, $any($event.target).value)">
-                @for (s of orderStatuses; track s) {
-                  <option [value]="s" [selected]="s === order.status">{{ s }}</option>
-                }
-              </select>
-            </span>
-          </div>
-        }
+   <!-- ORDERS TAB -->
+@if (activeTab() === 'orders') {
+  <div class="admin-section-header">
+    <h1 class="admin-title">Order Management</h1>
+  </div>
+  <div class="admin-table">
+    <div class="admin-table-head orders-head">
+      <span>Order ID</span>
+      <span>Customer</span>
+      <span>Product</span>
+      <span>Date</span>
+      <span>Total</span>
+      <span>Status</span>
+    </div>
+    @for (order of orders; track order.id) {
+      <div class="admin-table-row orders-row">
+        <span class="admin-id">{{ order.id }}</span>
+        <span>{{ order.customer }}</span>
+        <span>{{ order.product }}</span>
+        <span>{{ order.date }}</span>
+        <span class="admin-price">{{ order.total }}</span>
+        <span>
+          <select class="admin-status-select" [value]="order.status"
+            (change)="updateStatus(order, $any($event.target).value)">
+            @for (s of orderStatuses; track s) {
+              <option [value]="s" [selected]="s === order.status">{{ s }}</option>
+            }
+          </select>
+        </span>
       </div>
     }
+  </div>
+}
 
     <!-- ANALYTICS TAB -->
     @if (activeTab() === 'analytics') {
       <div class="admin-section-header">
         <h1 class="admin-title">Analytics Overview</h1>
       </div>
-
       <div class="admin-stats-grid">
         @for (stat of stats; track stat.label) {
           <div class="admin-stat-card">
-            <div class="admin-stat-icon">{{ stat.icon }}</div>
+            <div class="admin-stat-icon">
+              @switch (stat.label) {
+                @case ('Total Sales') {
+                  <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                  </svg>
+                }
+                @case ('Orders') {
+                  <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/>
+                    <path d="M9 7h6M9 11h6M9 15h4"/>
+                  </svg>
+                }
+                @case ('Products') {
+                  <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M12 2L3 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+                  </svg>
+                }
+                @case ('New Users') {
+                  <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                  </svg>
+                }
+              }
+            </div>
             <div class="admin-stat-value">{{ stat.value }}</div>
             <div class="admin-stat-label">{{ stat.label }}</div>
             <div class="admin-stat-sub">{{ stat.sub }}</div>
           </div>
         }
       </div>
-
       <div class="admin-chart-placeholder">
         <div class="admin-chart-label">Sales Volume — Last 30 Days</div>
         <div class="admin-bars">
@@ -121,14 +204,13 @@
         </div>
         <div class="admin-chart-note">Connect backend to display real data</div>
       </div>
-
       <div class="admin-top-products">
         <h3 class="admin-sub-title">Top Performing Products</h3>
-        @for (p of products.slice(0, 4); track p.id) {
+        @for (p of productService.products().slice(0, 4); track p.id) {
           <div class="admin-top-row">
             <span>{{ p.displayBrand }} {{ p.displayName }}</span>
             <div class="admin-top-bar-wrap">
-              <div class="admin-top-bar" [style.width.%]="100 - p.id * 10"></div>
+              <div class="admin-top-bar" [style.width.%]="75"></div>
             </div>
             <span class="admin-price">{{ p.displayPrice }}</span>
           </div>
@@ -137,4 +219,106 @@
     }
 
   </main>
+
+  <!-- ADD / EDIT MODAL -->
+  @if (showModal()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <h2 class="modal-title">
+            {{ isEditing() ? 'Edit' : 'Add New' }} <span>Product</span>
+          </h2>
+          <button class="modal-close" (click)="closeModal()">✕</button>
+        </div>
+
+        <div class="modal-divider"></div>
+
+        @if (productService.errorMessage()) {
+          <div class="modal-error">{{ productService.errorMessage() }}</div>
+        }
+
+        <div class="modal-body">
+
+          <div class="modal-field">
+            <label class="modal-label">Product Image</label>
+            @if (imagePreview) {
+              <div class="modal-preview-wrap">
+                <img [src]="imagePreview" class="modal-preview" alt="Preview" />
+                <label class="modal-preview-change">
+                  Change Image
+                  <input type="file" accept="image/*" (change)="onImageSelected($event)" style="display:none" />
+                </label>
+              </div>
+            } @else {
+              <div class="modal-image-upload">
+                <input type="file" accept="image/*" (change)="onImageSelected($event)" />
+                <div class="modal-upload-icon">
+                  <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                </div>
+                <div class="modal-upload-text">
+                  <strong>Click to upload image</strong>
+                  <span>PNG, JPG, WEBP up to 5MB</span>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="modal-section-label">Product Details</div>
+
+          <div class="modal-row">
+            <div class="modal-field">
+              <label class="modal-label">Brand</label>
+              <input class="modal-input" type="text" [(ngModel)]="form.brand" name="brand" placeholder="e.g. YONEX" />
+            </div>
+            <div class="modal-field">
+              <label class="modal-label">Level</label>
+              <select class="modal-input" [(ngModel)]="form.level" name="level">
+                @for (l of levels; track l) {
+                  <option [value]="l">{{ l | titlecase }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-field">
+            <label class="modal-label">Product Name</label>
+            <input class="modal-input" type="text" [(ngModel)]="form.name" name="name" placeholder="e.g. Astrox 100ZZ" />
+          </div>
+
+          <div class="modal-section-label">Pricing & Stock</div>
+
+          <div class="modal-row">
+            <div class="modal-field">
+              <label class="modal-label">Price (₱)</label>
+              <input class="modal-input" type="number" [(ngModel)]="form.price" name="price" placeholder="0" />
+            </div>
+            <div class="modal-field">
+              <label class="modal-label">Quantity</label>
+              <input class="modal-input" type="number" [(ngModel)]="form.quantity" name="quantity" placeholder="0" />
+            </div>
+          </div>
+
+          <div class="modal-field">
+            <label class="modal-label">Description</label>
+            <textarea class="modal-input modal-textarea" [(ngModel)]="form.description" name="description" placeholder="Describe the product..."></textarea>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button class="modal-cancel-btn" (click)="closeModal()">Cancel</button>
+          <button class="modal-submit-btn" (click)="onSubmit()" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Saving...' : isEditing() ? 'Save Changes' : 'Add Product' }}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
 </div>
